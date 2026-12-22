@@ -2,6 +2,77 @@
 
 Record only what was observed, on a named build.
 
+## 0.2.0-experimental (22 Dec 2026, sn1c)
+
+What changed from 0.1.0: notes repitch the hit (the base's `mw_voice_play.ratio`); E is STR, a switch (TAPE: a
+higher note is also shorter, as a sampler; FIX: two read heads keep the length DEC sets); F and G are stock's empty
+boxes (`MW_VOICE_NONE`, repeat98/modwerk#2402); HH ALLOY is listed after HH LAB on both tracks (`home` 9). STR
+borrows stock's two-value widget: `ha_tick` copies HH BASIC's RST record (id 224, checked to be slot 24's index 14,
+0..1) into STR's encoder profile, picture and FUNC jump words, and `hh_alloy_params` names its value TAPE or FIX.
+
+Source: `shasum -a 256 build.json src/* | shasum -a 256` in this folder, `a95d005c…` (the manifest's
+`sourceSha256`). Package `hh-alloy-0.2.0-experimental-os1.74.elemod` SHA-256
+`5999972fb2ea58d38a6627000aa862d7df474a0352a45cea1744d2204e401c6a`, built twice the same.
+
+### Host tests
+
+`tools/run_host_test.sh` (UBSan, `HA_CFLAGS="-isysroot $(xcrun --show-sdk-path)"`): all 31 checks pass, the 21 of
+0.1.0 and ten new:
+
+- Notes 48, 60 and 72 end at 993.3, 497.2 and 249.1 ms; a fifth up reads 698.3 cents faster; note 95 plays (peak
+  0.47, 66.4 ms).
+- FIX at its own pitch is TAPE's hit sample for sample; FIX's first 16 ms (the strike) are TAPE's at the same note.
+- No click where FIX's heads cross: the largest step 0.465 against TAPE's 0.522. Notes −12 to +12 and TUN 0 and 127
+  end within 15.1 ms of the hit at its own pitch (DEC 127 and 90). The level swings at most 0.83 dB over the heads'
+  16 ms cycle. A new hit restarts the heads.
+- STR turned to FIX 100 ms into a TAPE hit leaves that hit TAPE.
+
+### rytm-emu (2ac0f1f), HA30
+
+`HA30` SHA-256 `995b76c3feff80ae483f5ce95f5e8d746caaf968951ecfb62b897f1decfe033b`: `scripts/link-image.mjs` with the
+voices base (`modwerk-base-analog-rytm-mkii-93c5cf27`) and this package alone on stock OS 1.74. ramSpare 3,811,136 B
+against 3,831,392 B for the base alone: 20,256 B for the module. For comparison, `HC10` (`088276b6…`, never to be
+flashed): the same base with the pinned 0.1.0 package. Both cold-booted from the same card image (YES, NO, NO, saved at
+5G); `cpu exceptions` only TRAP #0. HH ALLOY chosen on CH by CC 15 = 41, the neutral voice path of
+`hh-alloy-select.case`, DEC 127, notes on the auto channel; length to −50 dB under the hit's peak, on the CH/OH voice
+output.
+
+| case | result |
+|---|---|
+| TAPE, notes 24 30 36 43 48 55 | 991.9 701.5 496.1 331.1 248.0 165.5 ms; HC10 (0.1.0) 495.7 to 496.1 ms for every note |
+| note 36 (the track's note) against HC10 | CH/OH voice and MAIN L sample for sample the same (95,838 samples, 0 differ; HA30 one 32-sample block earlier) |
+| FIX by CC 23 = 127, the same notes | 506.5 502.7 496.1 490.7 487.8 485.2 ms |
+| CC 23 = 1 | FIX (506.5 / 485.2 ms at notes 24 / 55) |
+| STR by two panel steps of E | FIX (the same lengths); one step of the emulator's `--nudge` (4 counts) can leave a switch where it was, stock's RST alike (6 counts a step) |
+| step lock: GRID RECORDING, step 5 held, E turned, then PLAY (TUN 127) | against a plain trig on step 5, the locked hit is the same for 16.02 ms from its onset (FIX's strike), then differs, in both bars; every other step the same |
+| CH machine list | … CH METALLIC, OH CLASSIC, OH METALLIC, HH BASIC, HH LAB, HH ALLOY, then UT NOISE, UT IMPULSE |
+| OH machine list | OH CLASSIC, OH METALLIC, HH BASIC, HH LAB, HH ALLOY, CH CLASSIC, CH METALLIC, then UT |
+| screenshots (`media/capture.json`) | the machine list, the SYNTH page with STR off, STRETCH / FIX after two steps |
+
+CPU in rytm-emu (the base's `mw_voice_meter` for slot 41, six notes at DEC 127, ticks a block), measured on the
+development builds with this render: 0.1.0's voice with notes added 1241 (max 1531), TAPE 1407 (max 1697), FIX 2149
+(max 2534). The emulator's timer is not cycle-exact; scaled by 0.1.0's unit figure (2.27 % mean, 3.06 % at the
+dearest block, HA21): TAPE about 2.6 %, FIX about 3.9 % and 5.1 % at its dearest block. Not measured on HA30.
+
+### On the unit: TSM6, sn1c
+
+`TSM6` SHA-256 `1e584555503df4c6906965558e87acee52f210676d164de66cf42e0b34fe86ea`: the voices base `93c5cf27` with
+this module's code (labelled `0.1.4-local`, built from the same source but for one comment in `src/ha_rom.c`) and
+nine library packages: Track Swing 0.4.3, Dice Lock, Euclid Accents, Filter Hz, Improved FLTR, LFO RND, Light Taps,
+Quick Trig Conditions and Improved Modulation. Its HH Alloy package equals this version's in every field but
+`version` and `description`.
+
+Analog Rytm MKII, OS 1.74, flashed, 22 December 2026, about 30 minutes, tested by sn1c: chose HH ALLOY on CH and OH;
+HH ALLOY after HH LAB in the machine list; the SYNTH page with STR as a switch and F and G as empty boxes; notes from
+CHRO mode's pads; TAPE and FIX by ear (FIX keeps the length when pitched); STR and other parameters locked on steps;
+played in patterns beside the other modules; saved the project and got it back. Reported as working.
+
+### Not tested
+
+- This build alone (HA30) on a unit, and the seven unit cases in
+  `sdk/machines/analog-rytm-mkii/tools/cases/hh-alloy/` (updated for STR); the page case needs a new reference.
+- The CPU on the unit with FIX, a soak, FIX with slides by ear.
+
 ## Host tests (0.1.0-experimental, 28 Nov 2026)
 
 `tools/run_host_test.sh` builds the voice (`src/ha_rom.c`, `tools/rom_test.c`) for the host with dsp.h's EMAC model and UBSan and runs it; on this macOS it needs `HA_CFLAGS="-isysroot …/MacOSX26.5.sdk"`. All 21 checks passed:

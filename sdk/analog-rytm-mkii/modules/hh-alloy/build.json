@@ -7,7 +7,13 @@
   "defsym": {},
   "cflags": [],
   "weak": [],
-  "subscribe": [],
+  "subscribe": [
+    {
+      "event": "ev_tick",
+      "fn": "ha_tick",
+      "order": 60
+    }
+  ],
   "contribute": [
     {
       "to": "core_machines",
@@ -40,6 +46,19 @@
       "order": 50,
       "data": "29070000",
       "relocs": []
+    },
+    {
+      "to": "core_params",
+      "order": 9,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:hh_alloy_params",
+          0
+        ]
+      ]
     }
   ],
   "collections": {},
@@ -54,7 +73,9 @@
   "releases": {
     "1.74": {
       "defsym": {},
-      "cflags": [],
+      "cflags": [
+        "-DPARAM_RECORDS_AT=0x401bfbc8"
+      ],
       "sites": []
     }
   }

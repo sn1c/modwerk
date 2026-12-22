@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.2.0-experimental",
+    "date": "2026-12-22",
+    "changes": [
+      "The hat now follows notes, a semitone a note: CHRO pads, MIDI notes and NOTE locks. The track's own note sounds as before.",
+      "New STR switch on E: TAPE (default) repitches as a sampler, so higher is shorter; FIX keeps the length DEC sets.",
+      "F and G show stock's empty boxes instead of unlabelled dials.",
+      "HH ALLOY now sits after HH BASIC and HH LAB in the CH and OH machine lists.",
+      "Projects saved with 0.1.0 open in TAPE; their NOTE locks and off-note MIDI or CHRO notes now play pitched."
+    ]
+  },
+  {
     "version": "0.1.0-experimental",
     "date": "2026-11-28",
     "changes": [

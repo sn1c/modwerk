@@ -85,6 +85,7 @@ cc 17 64
 cc 18 64
 cc 20 127
 cc 22 64
+cc 23 0
 wait 300
 audio alone CH 1200
 wait 50

@@ -5,7 +5,7 @@
 # len20 do not tell a choke from none: the tail does.
 # The CH track: CC 15 41 chooses HH ALLOY (slot 41) on the active track; a neutral voice path as
 # voice_rig.py sets it (filter open as LP2, AMP held, no overdrive or sends, sample layer off), then the SYNTH
-# page by CC (16 LEV, 17 TUN, 18 COL, 20 DEC, 22 STK: CC 7 + sound index; E, F and G have no
+# page by CC (16 LEV, 17 TUN, 18 COL, 20 DEC, 22 STK, 23 STR: CC 7 + sound index; F and G have no
 # parameter) at the README defaults. Changes the CH track's sound in the active kit and does not put it back: run it
 # in a scratch project.
 # Also sets the OH track to HH ALLOY with the same voice path; both tracks end at DEC 127.
@@ -41,6 +41,7 @@ cc 17 64
 cc 18 64
 cc 20 127
 cc 22 64
+cc 23 0
 cc 20 127
 cc 22 0
 hold TRK
@@ -71,6 +72,7 @@ cc 17 64
 cc 18 64
 cc 20 127
 cc 22 64
+cc 23 0
 cc 20 0
 cc 22 0
 wait 300

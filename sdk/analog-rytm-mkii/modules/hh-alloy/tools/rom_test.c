@@ -18,7 +18,7 @@ static double buf[LEN], buf2[LEN];
 
 static struct ha_rom_knobs defaults(void)
 {
-    struct ha_rom_knobs k = { 64, 127, 64, 64, 100 };
+    struct ha_rom_knobs k = { 64, 127, 64, 64, 100, 1 << 28, 0 };
     return k;
 }
 
@@ -72,6 +72,25 @@ static int last_sound(const double *x, int n)
         if (x[i] != 0)
             return i;
     return -1;
+}
+
+/* the last sample within 40 dB of the hit's peak */
+static int fall_40(const double *x, int n)
+{
+    double th = peak(x, 0, n) / 100;
+    for (int i = n - 1; i >= 0; i--)
+        if (fabs(x[i]) > th)
+            return i;
+    return -1;
+}
+
+/* the largest step between two samples from sample a */
+static double max_step(const double *x, int a, int n)
+{
+    double s = 0;
+    for (int i = a > 0 ? a : 1; i < n; i++)
+        s = fmax(s, fabs(x[i] - x[i - 1]));
+    return s;
 }
 
 int main(void)
@@ -230,6 +249,126 @@ int main(void)
         render(&k, LEN, buf2);
         int e0 = last_sound(buf2, LEN);
         CHECK(e1 > 15000 && e1 < 16300 && e0 > 36000 && e0 < 37100, "TUN 127 ends at %.0f ms, TUN 0 at %.0f ms (324 and 771)", e1 / 48.0, e0 / 48.0);
+    }
+
+    /* the note moves the read as TUN does: an octave up ends at half the time, an octave down at twice */
+    {
+        struct ha_rom_knobs k = defaults();
+        static double lo[2 * LEN];
+        render(&k, LEN, buf);
+        int e60 = last_sound(buf, LEN);
+        k.ratio = 1 << 29;
+        render(&k, LEN, buf2);
+        int e72 = last_sound(buf2, LEN);
+        k.ratio = 1 << 27;
+        render(&k, 2 * LEN, lo);
+        int e48 = last_sound(lo, 2 * LEN);
+        CHECK(fabs((double)e60 / e72 - 2) < 0.01 && fabs((double)e48 / e60 - 2) < 0.01,
+              "notes 48, 60 and 72 end at %.1f, %.1f and %.1f ms", e48 / 48.0, e60 / 48.0, e72 / 48.0);
+        k.ratio = 402225607;                            /* 2^(7/12): a fifth */
+        render(&k, LEN, buf2);
+        int e67 = last_sound(buf2, LEN);
+        CHECK(fabs(1200 * log2((double)e60 / e67) - 700) < 5, "a fifth up reads %.1f cents faster", 1200 * log2((double)e60 / e67));
+        k.ratio = 2040109466;                           /* the base's top, +35 semitones */
+        render(&k, LEN, buf2);
+        CHECK(peak(buf2, 0, LEN) < 0.75 && last_sound(buf2, LEN) > 0, "note 95 plays, peak %.2f, ends at %.1f ms",
+              peak(buf2, 0, LEN), last_sound(buf2, LEN) / 48.0);
+    }
+
+    /* FIX: the note and TUN move the pitch, not the length */
+    {
+        struct ha_rom_knobs k = defaults();
+        static double fix[2 * LEN], tape[2 * LEN];
+        render(&k, LEN, buf);
+        k.fixed = 1;
+        render(&k, LEN, buf2);
+        int same = 1;
+        for (int i = 0; i < LEN; i++)
+            same &= buf[i] == buf2[i];
+        CHECK(same, "FIX at its own pitch (note 60, TUN 64) plays TAPE's hit, sample for sample");
+
+        k.ratio = 402225607;                            /* a fifth up */
+        render(&k, 2 * LEN, fix);
+        k.fixed = 0;
+        render(&k, 2 * LEN, tape);
+        same = 1;
+        for (int i = 0; i < 768; i++)
+            same &= fix[i] == tape[i];
+        CHECK(same, "FIX's first 16 ms (the strike) are TAPE's at the same note, sample for sample");
+        CHECK(max_step(fix, 768, 2 * LEN) <= max_step(tape, 0, 2 * LEN),
+              "no click where the heads cross: the largest step %.3f, TAPE's %.3f", max_step(fix, 768, 2 * LEN), max_step(tape, 0, 2 * LEN));
+
+        int ref = fall_40(buf, LEN), worst = 0;
+        static const int32_t notes[4] = { 1 << 27, 239002142, 402225607, 1 << 29 };    /* -12, -2, +7, +12 */
+        for (int dec = 127; dec >= 90; dec -= 37) {
+            struct ha_rom_knobs r = defaults();
+            r.dec = (uint8_t)dec;
+            render(&r, 2 * LEN, tape);
+            ref = fall_40(tape, 2 * LEN);
+            for (int n = 0; n < 6; n++) {
+                k = r;
+                k.fixed = 1;
+                if (n < 4)
+                    k.ratio = notes[n];
+                else
+                    k.tun = n == 4 ? 0 : 127;
+                render(&k, 2 * LEN, fix);
+                int d = abs(fall_40(fix, 2 * LEN) - ref);
+                worst = d > worst ? d : worst;
+            }
+        }
+        CHECK(worst < 0.05 * ref + 960, "notes -12 to +12 and TUN 0 and 127 end within %.1f ms of the hit at its own pitch (DEC 127 and 90)",
+              worst / 48.0);
+
+        /* the heads' crossfades keep the level: the level against the hit at its own pitch,
+         * folded by the place in their 16 ms cycle, 2 ms at a time */
+        double swing = 0;
+        k = defaults();
+        render(&k, LEN, buf);
+        k.fixed = 1;
+        for (int n = 0; n < 4; n++) {
+            double acc[8] = { 0 }, lo = 1e9, hi = -1e9;
+            int cnt[8] = { 0 };
+            k.ratio = notes[n];
+            render(&k, LEN, buf2);
+            for (int i = 768; i + 96 < 20000; i += 96) {
+                acc[(i % 768) / 96] += db(rms(buf2, i, i + 96) / rms(buf, i, i + 96));
+                cnt[(i % 768) / 96]++;
+            }
+            for (int p = 0; p < 8; p++)
+                lo = fmin(lo, acc[p] / cnt[p]), hi = fmax(hi, acc[p] / cnt[p]);
+            swing = fmax(swing, hi - lo);
+        }
+        CHECK(swing < 1.2, "the level swings %.2f dB at most over the heads' 16 ms cycle (notes -12 to +12)", swing);
+
+        /* a new hit restarts the heads from the table's start, head A alone */
+        struct ha_rom_voice v;
+        int32_t blk[HA_ROM_FRAMES];
+        memset(&v, 0, sizeof v);
+        k.ratio = 402225607;
+        ha_rom_hit(&v, &k);
+        for (int i = 0; i < 200; i++)
+            ha_rom_render(&v, &k, blk);
+        int was = v.stretched;
+        ha_rom_hit(&v, &k);
+        ha_rom_render(&v, &k, blk);
+        CHECK(was && v.stretched && v.nb == 1 && v.anchor == 43691u * HA_ROM_FRAMES,
+              "a new hit restarts the heads: block %d of their schedule, %.2f ms into the hit", v.nb, v.anchor / 65536.0 / 32.0);
+
+        /* STR is taken at the hit: a turn while it rings leaves it as it started */
+        k = defaults();
+        k.ratio = 1 << 29;
+        render(&k, LEN, buf);
+        memset(&v, 0, sizeof v);
+        ha_rom_hit(&v, &k);
+        same = 1;
+        for (int i = 0; i < LEN; i += HA_ROM_FRAMES) {
+            k.fixed = i >= 4800;
+            ha_rom_render(&v, &k, blk);
+            for (int j = 0; j < HA_ROM_FRAMES; j++)
+                same &= blk[j] / Q31 == buf[i + j];
+        }
+        CHECK(same, "STR turned to FIX 100 ms into a TAPE hit leaves the hit TAPE");
     }
 
     /* a retrigger (a closed hat choking an open one) starts from where the envelope is */

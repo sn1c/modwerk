@@ -10,7 +10,11 @@
  * sounds as recorded), STK the strike: the first 6 ms up to twice as loud (127) or down to
  * nothing (0), 64 as recorded, COL a tilt around a one-pole at about 2 kHz (64 flat). The
  * last 32 ms of the table fade out in full precision as they play, so the end does not
- * click at the table's 6 bits. */
+ * click at the table's 6 bits.
+ *
+ * FIX (STR at 1, taken at the hit, from 0.2.0): TUN and the note move the pitch only. Two heads
+ * read at the pitch, each restarting in turn where the hit is at its own speed, so the hit
+ * keeps its length (two_heads). Twice the table reads of TAPE once the heads cross. */
 #include "ha_rom.h"
 #include "ha_rom_table.h"
 #include "ha_tables.h"
@@ -25,6 +29,7 @@
 #define OUT_GAIN Q31(0.7)
 #define QUIET 2147484                   /* -60 dB: a hit from here starts the table afresh */
 #define FADE_SH 26                      /* the fade: the last 2^(26-16) = 1024 table samples, 32 ms */
+#define HEAD_BLOCKS 24                  /* FIX: a head fades in over 16 ms (ha_fade_tab), then out over the next 16 */
 
 /* 2^oct: mantissa Q30 in [1, 2) and its shift (a quartic, exact at both ends) */
 static int32_t exp2_q30(int32_t oct, int *shift)
@@ -72,6 +77,8 @@ void ha_rom_hit(struct ha_rom_voice *s, const struct ha_rom_knobs *k)
     if (s->env < QUIET)
         s->lp = 0;
     s->pos = 0;
+    s->stretched = 0;
+    s->fixed = k->fixed;
     s->dmul = k->dec >= 127 ? MW_QMAX : ha_dec_tab[k->dec & 127];   /* 127: the VCA stays open */
     s->hold = ha_hold_tab[k->dec & 127];
     s->amp = qmul(ha_rom_gain(k->velocity), OUT_GAIN);
@@ -82,11 +89,91 @@ void ha_rom_hit(struct ha_rom_voice *s, const struct ha_rom_knobs *k)
     s->attack = 1;
 }
 
+/* The table at pos (Q16), its last 32 ms faded in full precision; 0 past its end. */
+static inline int32_t rom_at(uint32_t pos)
+{
+    const uint32_t end = (uint32_t)HA_ROM_LEN << 16, fade = 1u << FADE_SH;
+    if (pos >= end)
+        return 0;
+    uint32_t j = pos >> 16;
+    int32_t f = (int32_t)(pos & 0xffffu);
+    int32_t x0 = ha_rom[j], x1 = ha_rom[j + 1];
+    int32_t v = (int32_t)((uint32_t)(x0 * 65536 + (x1 - x0) * f) << 8);    /* within +-127 << 24 */
+    uint32_t left = end - pos;
+    if (left < fade)                                    /* the last 32 ms: a straight fade to 0 */
+        v = qmul(v, (int32_t)(left << (31 - FADE_SH)));
+    return v;
+}
+
+/* TAPE, and FIX at its own pitch: one head reads at the pitch, so the pitch moves the length. */
+static void one_head(struct ha_rom_voice *s, uint32_t step, int32_t *raw)
+{
+    const uint32_t end = (uint32_t)HA_ROM_LEN << 16;
+    uint32_t pos = s->pos;
+    for (int i = 0; i < HA_ROM_FRAMES; i++) {
+        raw[i] = rom_at(pos);
+        if (pos < end)
+            pos += step;
+    }
+    s->pos = pos;
+}
+
+/* FIX away from its own pitch: two heads read at the pitch, each restarting in turn where the
+ * hit has got to at its own speed (anchor), crossfaded over 16 ms, so the hit keeps its length.
+ * The first 16 ms are head A alone from where the hit is, so a strike plays as in TAPE. */
+static void two_heads(struct ha_rom_voice *s, uint32_t step, int32_t *raw)
+{
+    const uint32_t end = (uint32_t)HA_ROM_LEN << 16;
+    if (!s->stretched) {
+        s->stretched = 1;
+        s->anchor = s->pos2 = s->pos;
+        s->nb = 0;
+    }
+    int seg = s->nb / HEAD_BLOCKS, f = s->nb % HEAD_BLOCKS;
+    if (!seg)
+        one_head(s, step, raw);
+    else {
+        int32_t in0 = ha_fade_tab[f], in1 = ha_fade_tab[f + 1];
+        int32_t out0 = ha_fade_tab[HEAD_BLOCKS - f], out1 = ha_fade_tab[HEAD_BLOCKS - 1 - f];
+        int32_t ga, ga1, gb, gb1;
+        if (seg & 1) {                                  /* B comes in, A goes */
+            if (!f)
+                s->pos2 = s->anchor;
+            gb = in0, gb1 = in1, ga = out0, ga1 = out1;
+        } else {
+            if (!f)
+                s->pos = s->anchor;
+            ga = in0, ga1 = in1, gb = out0, gb1 = out1;
+        }
+        int32_t dga = (ga1 - ga) / HA_ROM_FRAMES, dgb = (gb1 - gb) / HA_ROM_FRAMES;
+        uint32_t a = s->pos, b = s->pos2;
+        for (int i = 0; i < HA_ROM_FRAMES; i++) {
+            raw[i] = sadd(qmul(rom_at(a), ga), qmul(rom_at(b), gb));
+            if (a < end)
+                a += step;
+            if (b < end)
+                b += step;
+            ga += dga;
+            gb += dgb;
+        }
+        s->pos = a;
+        s->pos2 = b;
+    }
+    s->anchor += STEP_BASE * HA_ROM_FRAMES;
+    if (++s->nb >= 3 * HEAD_BLOCKS)                     /* keep the heads' turn, past the first segment */
+        s->nb -= 2 * HEAD_BLOCKS;
+}
+
 void ha_rom_render(struct ha_rom_voice *s, const struct ha_rom_knobs *k, int32_t *out)
 {
     s->tune += (ha_rom_tune(k->tun) - s->tune) >> SMOOTH;
     s->col += (level(k->col) - s->col) >> SMOOTH;
-    uint32_t step = ha_rom_step(s->tune);
+    uint32_t step = (uint32_t)qmul((int32_t)(ha_rom_step(s->tune) << 3), k->ratio);   /* x the note's ratio, Q28 */
+    int32_t raw[HA_ROM_FRAMES];
+    if (s->fixed && (s->stretched || step != STEP_BASE))
+        two_heads(s, step, raw);
+    else
+        one_head(s, step, raw);
 
     int32_t e1;
     if (s->attack)
@@ -101,23 +188,11 @@ void ha_rom_render(struct ha_rom_voice *s, const struct ha_rom_knobs *k, int32_t
     s->env = e1;
     s->attack = 0;
 
-    const uint32_t end = (uint32_t)HA_ROM_LEN << 16, fade = 1u << FADE_SH;
-    uint32_t pos = s->pos;
     int32_t lp = s->lp, tilt = s->col;                  /* COL 64: tilt 1/2, doubled below: flat */
     int32_t sg = s->sgain, sleft = s->sleft, dsg = sg / STRIKE_LEN;
 
     for (int i = 0; i < HA_ROM_FRAMES; i++) {
-        int32_t v = 0;
-        if (pos < end) {
-            uint32_t j = pos >> 16;
-            int32_t f = (int32_t)(pos & 0xffffu);
-            int32_t x0 = ha_rom[j], x1 = ha_rom[j + 1];
-            v = (int32_t)((uint32_t)(x0 * 65536 + (x1 - x0) * f) << 8);    /* within +-127 << 24 */
-            uint32_t left = end - pos;
-            if (left < fade)                            /* the last 32 ms: a straight fade to 0 */
-                v = qmul(v, (int32_t)(left << (31 - FADE_SH)));
-            pos += step;
-        }
+        int32_t v = raw[i];
         if (sleft) {                                    /* the strike: the first 6 ms scaled */
             v = sadd(v, qmul(v, sg));
             sg -= dsg;
@@ -129,7 +204,6 @@ void ha_rom_render(struct ha_rom_voice *s, const struct ha_rom_knobs *k, int32_t
         a += da;
         out[i] = qmul(t, a);
     }
-    s->pos = pos;
     s->lp = lp;
     s->sgain = sg;
     s->sleft = (uint16_t)sleft;

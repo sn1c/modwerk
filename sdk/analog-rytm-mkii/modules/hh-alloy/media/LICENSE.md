@@ -1,6 +1,6 @@
 # Rytm UI documentation captures
 
-The Modwerk contributor (chevyone) dedicates their original capture contribution to the public domain under CC0-1.0. This declaration covers the act of capture and accompanying original captions, not the depicted firmware interface.
+The Modwerk contributors (chevyone, and sn1c for the 0.2.0 captures) dedicate their original capture contributions to the public domain under CC0-1.0. This declaration covers the act of capture and accompanying original captions, not the depicted firmware interface.
 
 Elektron retains rights in its underlying interface and firmware. Module interface additions retain their author's terms in [../LICENSE](../LICENSE). No firmware, extracted stock code, raw memory/framebuffer data, card images or audio samples are included. The images are unmodified firmware-rendered pixels at integer scale.
 

@@ -12,10 +12,16 @@
 struct ha_rom_knobs {
     uint8_t tun, dec, stk, col;
     uint8_t velocity;               /* 1..127 */
+    int32_t ratio;                  /* the note against 60, Q28 (1 << 28 at 60) */
+    uint8_t fixed;                  /* STR at FIX: pitch leaves the length alone (taken at the hit) */
 };
 
 struct ha_rom_voice {
-    uint32_t pos;                   /* the place in the table, Q16 */
+    uint32_t pos;                   /* the place in the table, Q16 (FIX: head A) */
+    uint32_t pos2, anchor;          /* FIX: head B, and where the hit is at its own speed */
+    uint16_t nb;                    /* FIX: blocks since the heads' schedule started */
+    uint8_t fixed;                  /* FIX for this hit */
+    uint8_t stretched;              /* FIX: the heads play (the pitch has left 1.0 in this hit) */
     int32_t tune, col;              /* TUN (octaves Q24) and COL (Q31), smoothed */
     int32_t env, dmul, amp;         /* the envelope, its multiplier a block (DEC, at the hit), the hit's gain */
     int32_t lp;                     /* COL's one-pole */

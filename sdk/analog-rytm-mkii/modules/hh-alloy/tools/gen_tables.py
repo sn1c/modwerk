@@ -42,6 +42,14 @@ def main():
           [q31(per(t, BLOCK)) for t in t60])
     table(w, "ha_hold_tab", "DEC: the blocks the envelope holds before it falls, a 20th of its fall, at most 20 ms.",
           [min(30, int(round(t / 20 * FS / BLOCK))) for t in t60], "uint8_t")
+
+    # FIX's two heads read the hat a few ms apart, where its low end and DC are much the same:
+    # they correlate about 0.45 (measured on the host, 22 December 2026). A fade that keeps the
+    # power of two signals that correlate rho: x / sqrt(x^2 + (1-x)^2 + 2 rho x (1-x)).
+    rho, n = 0.45, 24
+    fade = [x / ((x * x + (1 - x) ** 2 + 2 * rho * x * (1 - x)) ** 0.5) for x in (k / n for k in range(n + 1))]
+    table(w, "ha_fade_tab", "FIX: a head's gain at each block of its 16 ms fade in, Q31, for heads that correlate 0.45.",
+          [q31(g) for g in fade])
     w("#endif")
     with open(os.path.join(here, "..", "src", "ha_tables.h"), "w") as f:
         f.write("\n".join(out) + "\n")

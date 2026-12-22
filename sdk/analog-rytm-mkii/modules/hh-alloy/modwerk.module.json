@@ -2,14 +2,15 @@
   "schemaVersion": 3,
   "id": "hh-alloy",
   "name": "HH Alloy",
-  "version": "0.1.0-experimental",
+  "version": "0.2.0-experimental",
   "machine": "analog-rytm-mkii",
   "category": "machines",
   "exclusive": false,
   "author": {
     "github": "chevyone",
     "credits": [
-      "chevyone"
+      "chevyone",
+      "sn1c"
     ]
   },
   "maintainers": [
@@ -18,32 +19,34 @@
   "presentation": {
     "label": "HH ALLOY",
     "family": "Machine",
-    "summary": "HH ALLOY: the 909-style open hat of house music, as a digital hi-hat played from a small 6-bit sample ROM of the author's own hit, at 32 kHz, through an envelope, a strike and a colour tilt, then the Rytm's own analog filter and AMP.",
-    "overview": "The classic 909-style hat of house music: one open hat, chevyone's own sound, kept at 6 bits and read at 32 kHz on the Rytm's ColdFire, the depth and fixed hat clock of the early-80s drum machines' hat ROMs; the quantisation and the reading's images give it their grain. DEC closes it from the whole 500 ms ring to a closed hat, taken at each hit so closed and open hats alternate on one track with locks. STK pushes or softens the strike, COL tilts it darker or brighter, TUN reads it faster or slower. The voice then goes through the track's own analog filter, AMP and OVR. About 2.3 % of the audio block while it rings, measured on a MKII.",
+    "summary": "HH ALLOY: the 909-style open hat of house music, a digital hi-hat from a small 6-bit ROM of the author's own hit at 32 kHz, through the Rytm's own analog filter and AMP. It follows notes: TAPE repitches, FIX keeps the length.",
+    "overview": "The classic 909-style hat of house music: one open hat, chevyone's own sound, kept at 6 bits and read at 32 kHz on the Rytm's ColdFire, the depth and fixed hat clock of the early-80s drum machines' hat ROMs; the quantisation and the reading's images give it their grain. DEC closes it from the whole 500 ms ring to a closed hat, taken at each hit so closed and open hats alternate on one track with locks. STK pushes or softens the strike, COL tilts it darker or brighter, TUN reads it faster or slower. Notes move it a semitone a note; the STR switch chooses TAPE, where a higher hat is also shorter, or FIX, where DEC alone sets the length. The voice then goes through the track's own analog filter, AMP and OVR. About 2.3 % of the audio block while it rings in TAPE, measured on a MKII with 0.1.0; FIX costs more.",
     "highlights": [
       "The 909-style house hat: a 6-bit, 32 kHz hat ROM of an original hit.",
       "DEC from a closed hat to the whole ring, kept for each hit.",
-      "Strike, colour and tune.",
-      "About 2.3 % of the audio block while it rings."
+      "Follows notes: TAPE repitches as a sampler, FIX keeps the length.",
+      "Strike, colour and tune."
     ],
     "usage": [
       "Select the CH track, press FUNC + SRC, choose HH ALLOY in the HH section and press YES. Play the pad: the whole open hat.",
       "Put a trig on every 16th step and turn DEC down to 20 for a closed hat.",
       "Lock DEC to 127 on steps 3, 7, 11 and 15 (hold the trig, turn B): open hats between the closed ones, on one track.",
       "Turn STK up for a harder stick, COL down for a darker hat, TUN down for a lower, longer one.",
+      "Play it from CHRO mode's pads: in TAPE a higher pad is also shorter; turn E to FIX and every pad keeps the length DEC sets.",
       "Choose HH ALLOY on the OH track too: a closed hat on CH cuts the open one on OH, as stock's hats do."
     ]
   },
   "access": {
-    "location": "The machine list of the CH or OH track: HH ALLOY, in the HH section. Its SYNTH page.",
+    "location": "The machine list of the CH or OH track: HH ALLOY, in the HH section after HH BASIC and HH LAB. Its SYNTH page.",
     "steps": [
       "Select the CH or OH track and press FUNC + SRC.",
       "Choose HH ALLOY and press YES.",
-      "On the SYNTH page: TUN, DEC, STK, COL and LEV."
+      "On the SYNTH page: TUN, DEC, STK, COL, STR and LEV."
     ],
     "screenshots": [
       "media/machine-list.png",
-      "media/synth-page.png"
+      "media/synth-page.png",
+      "media/synth-fix.png"
     ]
   },
   "controls": [],
@@ -56,52 +59,57 @@
     "limitations": [
       "Built for OS 1.74 only, on the Modwerk base's digital voices.",
       "The CH/OH voice only.",
-      "E, F and G have no parameter; the page still draws their dials, unlabelled."
+      "F and G have no parameter: stock's empty boxes.",
+      "FIX far from the track's note smears a little and, with a short DEC, is 1 to 2.5 dB quieter than TAPE.",
+      "0.1.0 ignored notes: a 0.1.0 project's NOTE locks, CHRO pads and MIDI notes other than the track's now play the hat at that note."
     ]
   },
   "platform": {
     "kind": "elemod",
     "core": "0.7",
     "build": "build.json",
-    "events": [],
+    "events": [
+      "ev_tick"
+    ],
     "claims": [
       "machine:41",
       "ui:SYNTH page of the HH ALLOY machine"
     ]
   },
   "resources": {
-    "memoryBytes": 18728,
+    "memoryBytes": 20256,
     "fastBytes": null,
     "load": {
-      "display": "About 2.3 % of the audio block while it rings, 3.1 % at worst",
-      "method": "hardware",
-      "conditions": "The base's mw_voice_meter on one MKII, OS 1.74, build HA21 (the same voice as HA22) RAM-booted, the developer's pattern on the OH track, 10 s: 2.27 % mean over 9,429 blocks, dearest block since boot 3.06 % (28 November 2026)."
+      "display": "TAPE about 2.6 % of the audio block while it rings; FIX about 3.9 %, 5.1 % at its dearest block (estimated)",
+      "method": "emulator",
+      "conditions": "0.1.0 measured 2.27 % mean and 3.06 % at the dearest block on a MKII (the base's mw_voice_meter, HA21, 28 November 2026). The same meter in rytm-emu, six notes at DEC 127, ticks a block: 0.1.0's voice with notes added 1241 (max 1531), TAPE 1407 (max 1697), FIX 2149 (max 2534); scaled by the unit's figure. The emulator's timer is not cycle-exact."
     }
   },
   "evidence": {
     "tier": "author-hardware",
-    "moduleVersion": "0.1.0-experimental",
-    "sourceSha256": "c541926e4e29f3167e666d73470bc606567d8190f049bc836f3546579e655f27",
+    "moduleVersion": "0.2.0-experimental",
+    "sourceSha256": "a95d005c437e022426960929445b921a31a4877b0310563cb352239b2f915031",
     "reports": [
       "TESTING.md"
     ],
     "hardware": {
       "model": "Analog Rytm MKII",
       "release": "1.74",
-      "testedOn": "2026-12-01",
-      "tester": "chevyone",
-      "durationMinutes": null,
-      "summary": "0.1.0-experimental on chevyone's Analog Rytm MKII, OS 1.74, RAM-booted over the development link. HA24, whose sha256 this is, holds the pinned package (94b25152) alone on a voices development base from main (d430033c): the seven cases pass (page, select, decay, DEC held at the hit, CH/OH choke, velocity), the author saved a project with HH ALLOY on CH and OH and DEC locks, power-cycled the unit and found everything back after HA24 was RAM-booted again; the machine-list and SYNTH screenshots. HA25 (the same with SY RAVE and SY MONO): the beside case passes. Earlier builds of this voice (HA21, HA22): mw_voice_meter 2.27 % of the block mean, 3.06 % at the dearest block; the author's listening.",
+      "testedOn": "2026-12-22",
+      "tester": "sn1c",
+      "durationMinutes": 30,
+      "summary": "sn1c flashed TSM6 (1e584555…) on his Analog Rytm MKII, OS 1.74, and played for about 30 minutes. TSM6 is the voices base with this module's code beside nine other library modules (Track Swing among them); its HH Alloy package is this version's field for field but for the version string (0.1.4-local) and the description. Chose HH ALLOY on CH and OH, found it after HH LAB in the machine list, read the SYNTH page (STR as a switch, F and G as empty boxes), played notes from CHRO pads and heard TAPE and FIX (FIX keeps the length when pitched), locked STR and other parameters on steps, played it in patterns beside the other modules, and saved the project and got it back. Reported as working.",
       "limitations": [
-        "Ran from RAM on development bases with a USB test link, not the published base.",
-        "Not run: the whole unit's load (core_audio_load) with this voice, a Part or kit reload while it rings, a soak, rytm-emu sound."
+        "Ran beside nine other modules, not alone; the build alone (HA30) ran in rytm-emu only.",
+        "The package on the unit was labelled 0.1.4-local; its code is this version's (TESTING.md).",
+        "Load is an emulator estimate scaled by 0.1.0's unit figure, not measured on the unit."
       ]
     },
     "verifiedBy": null
   },
   "tests": {
     "report": "TESTING.md",
-    "summary": "Host: 21 checks of the voice (tools/rom_test.c). On a MKII, the pinned package (HA24): the seven cases pass, beside SY RAVE and SY MONO (HA25) too; the developer's project save and power cycle bring everything back; the CPU 2.3 % of a block (HA21).",
+    "summary": "Host: 31 checks of the voice (tools/rom_test.c). rytm-emu on HA30 (the voices base and this package alone): TAPE at the track's note sample for sample 0.1.0's, notes in TAPE and FIX, STR by CC, turn and step lock, the screens and both machine lists. sn1c's MKII (TSM6, this code beside other modules): notes, TAPE and FIX, locks, saving. 0.1.0 on a MKII (HA24): the seven cases.",
     "documentation": {
       "tutorial": {
         "title": "Quick tutorial",
@@ -110,12 +118,14 @@
           "Put a trig on every 16th step and turn DEC down to 20 for a closed hat.",
           "Lock DEC to 127 on steps 3, 7, 11 and 15 (hold the trig, turn B): open hats between the closed ones, on one track.",
           "Turn STK up for a harder stick, COL down for a darker hat, TUN down for a lower, longer one.",
+          "Play it from CHRO mode's pads: in TAPE a higher pad is also shorter; turn E to FIX and every pad keeps the length DEC sets.",
           "Choose HH ALLOY on the OH track too: a closed hat on CH cuts the open one on OH, as stock's hats do."
         ]
       },
       "screenshots": [
         "media/machine-list.png",
-        "media/synth-page.png"
+        "media/synth-page.png",
+        "media/synth-fix.png"
       ],
       "captureRecord": "media/capture.json"
     }
@@ -139,32 +149,48 @@
       "path": "media/machine-list.png",
       "kind": "screenshot",
       "caption": "Select the CH track, press FUNC + SRC, choose HH ALLOY in the HH section and press YES.",
-      "alt": "The machine list over the SYNTH page: HH ALLOY under the cursor, between CH METALLIC and OH CLASSIC.",
-      "credit": "chevyone documentation capture; Elektron interface",
+      "alt": "The CH track's machine list over the SYNTH page: CH METALLIC, OH CLASSIC, OH METALLIC, then HH BASIC, HH LAB and HH ALLOY, selected.",
+      "credit": "sn1c documentation capture; Elektron interface",
       "license": "LicenseRef-Rytm-UI-Documentation",
       "source": "original",
       "capture": {
-        "type": "hardware",
+        "type": "emulator",
         "release": "1.74",
-        "moduleVersion": "0.1.0-experimental",
-        "imageSha256": "c541926e4e29f3167e666d73470bc606567d8190f049bc836f3546579e655f27",
-        "setup": "A MKII running HA24: a voices development base built from main (d430033c) and the pinned hh-alloy 0.1.0-experimental package (94b25152), linked by Modwerk on stock OS 1.74, RAM-booted over USB. The screen read over the link at 3x. UI documentation only."
+        "moduleVersion": "0.2.0-experimental",
+        "imageSha256": "995b76c3feff80ae483f5ce95f5e8d746caaf968951ecfb62b897f1decfe033b",
+        "setup": "rytm-emu (dtboot) running HA30: the voices base (93c5cf27) and the hh-alloy 0.2.0-experimental package alone, linked by Modwerk on stock OS 1.74, cold-booted with no card image. The emulator's LCD at 3x, unmodified. UI documentation only."
       }
     },
     {
       "path": "media/synth-page.png",
       "kind": "screenshot",
       "caption": "Play the pad for the open hat, then turn DEC down to about 20 for a closed one.",
-      "alt": "SYNTH page: TUN, DEC, STK, COL above, three unlabelled dials and LEV below.",
-      "credit": "chevyone documentation capture; Elektron interface",
+      "alt": "SYNTH page: TUN, DEC, STK, COL above; below, STR as a switch set off, two empty boxes and LEV.",
+      "credit": "sn1c documentation capture; Elektron interface",
       "license": "LicenseRef-Rytm-UI-Documentation",
       "source": "original",
       "capture": {
-        "type": "hardware",
+        "type": "emulator",
         "release": "1.74",
-        "moduleVersion": "0.1.0-experimental",
-        "imageSha256": "c541926e4e29f3167e666d73470bc606567d8190f049bc836f3546579e655f27",
-        "setup": "A MKII running HA24: a voices development base built from main (d430033c) and the pinned hh-alloy 0.1.0-experimental package (94b25152), linked by Modwerk on stock OS 1.74, RAM-booted over USB. The screen read over the link at 3x. UI documentation only."
+        "moduleVersion": "0.2.0-experimental",
+        "imageSha256": "995b76c3feff80ae483f5ce95f5e8d746caaf968951ecfb62b897f1decfe033b",
+        "setup": "rytm-emu (dtboot) running HA30: the voices base (93c5cf27) and the hh-alloy 0.2.0-experimental package alone, linked by Modwerk on stock OS 1.74, cold-booted with no card image. The emulator's LCD at 3x, unmodified. UI documentation only."
+      }
+    },
+    {
+      "path": "media/synth-fix.png",
+      "kind": "screenshot",
+      "caption": "Turn E to FIX: TUN and the note move the pitch, and DEC alone sets the length.",
+      "alt": "SYNTH page with STRETCH in the header and the STR switch turned on, reading FIX.",
+      "credit": "sn1c documentation capture; Elektron interface",
+      "license": "LicenseRef-Rytm-UI-Documentation",
+      "source": "original",
+      "capture": {
+        "type": "emulator",
+        "release": "1.74",
+        "moduleVersion": "0.2.0-experimental",
+        "imageSha256": "995b76c3feff80ae483f5ce95f5e8d746caaf968951ecfb62b897f1decfe033b",
+        "setup": "rytm-emu (dtboot) running HA30: the voices base (93c5cf27) and the hh-alloy 0.2.0-experimental package alone, linked by Modwerk on stock OS 1.74, cold-booted with no card image. The emulator's LCD at 3x, unmodified. UI documentation only."
       }
     }
   ]
