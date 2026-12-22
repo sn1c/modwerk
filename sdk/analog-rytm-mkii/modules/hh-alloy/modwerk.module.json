@@ -61,7 +61,8 @@
       "The CH/OH voice only.",
       "F and G have no parameter: stock's empty boxes.",
       "FIX far from the track's note smears a little and, with a short DEC, is 1 to 2.5 dB quieter than TAPE.",
-      "0.1.0 ignored notes: a 0.1.0 project's NOTE locks, CHRO pads and MIDI notes other than the track's now play the hat at that note."
+      "0.1.0 ignored notes: a 0.1.0 project's NOTE locks, CHRO pads and MIDI notes other than the track's now play the hat at that note.",
+      "A 0.1.0 sound whose E was set by MIDI CC 23 (no effect in 0.1.0; panel turns could not set it) opens in FIX."
     ]
   },
   "platform": {

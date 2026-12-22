@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "module": "analog-rytm-mkii/hh-alloy",
+  "version": "0.2.0-experimental",
+  "date": "2026-12-22",
+  "changes": [
+    "The hat follows notes (the base's note ratio): CHRO pads, MIDI notes and NOTE locks repitch it; the track's own note plays 0.1.0's hit sample for sample.",
+    "E is STR, a switch drawn as stock's: TAPE (default) repitches as a sampler, FIX keeps the length DEC sets with two crossfaded read heads.",
+    "F and G are stock's empty boxes; HH ALLOY is listed after HH BASIC and HH LAB on the CH and OH tracks."
+  ],
+  "packages": [
+    {
+      "os": "1.74",
+      "path": "sdk/imports/packages/hh-alloy/hh-alloy-0.2.0-experimental-os1.74.elemod",
+      "sha256": "5999972fb2ea58d38a6627000aa862d7df474a0352a45cea1744d2204e401c6a"
+    }
+  ],
+  "stockPolicy": "No firmware or stock-derived code/tables are present. Addresses, lengths and SHA-256 guards are metadata; exported instructions and sections are authored module code. The sample table is the author's own original sound. Local materialized recipes and firmware are never committed.",
+  "evidence": "sdk/analog-rytm-mkii/modules/hh-alloy/TESTING.md",
+  "requires": []
+}

@@ -24,7 +24,7 @@ From 0.2.0 the hat follows notes, a semitone a note, and STR chooses how: TAPE, 
 
 **Notes** (0.2.0) move the hat a semitone a note: CHRO mode's pads, MIDI notes and a trig's NOTE. The track's own note plays the hit as 0.1.0 did, sample for sample.
 
-**STR**, Stretch, on E: how TUN and the note play, taken at the hit like DEC, so a lock sets it for one step. It is drawn, stepped and named as stock's switches (HH BASIC's RST lends its picture and encoder profile) and reads TAPE or FIX. CC 23: 0 TAPE, 1 to 127 FIX, as stock scales CCs onto a two-value parameter.
+**STR**, Stretch, on E: how TUN and the note play, taken at the hit like DEC, so a lock sets it for one step. It is drawn, stepped and named as stock's switches (HH BASIC's RST lends its picture and encoder profile) and reads TAPE or FIX. CC 23: 0 TAPE, 1 to 127 FIX (any value but 0).
 
 - **TAPE** (0, the default): TUN and the note move the reading, so a higher hat is also shorter, as a sampler repitches.
 - **FIX** (1): TUN and the note move the pitch only; DEC alone sets the length, as an analog hat's tune does (at DEC 127 the hit lasts about 490 ms at every note). Two read heads take turns from where the hit is, crossfading every 16 ms. The first 16 ms, the stick, play as in TAPE; at TUN 64 on the track's own note FIX is TAPE, sample for sample. Far from the track's note it smears a little and, with a short DEC, sounds 1 to 2.5 dB quieter (4.5 dB at two octaves up).
@@ -52,7 +52,7 @@ None: HH ALLOY is a machine of its own in the machine list. Choosing another mac
 
 ### From 0.1.0
 
-0.1.0 played every note at the track's own pitch. A project saved with 0.1.0 opens with STR at TAPE and plays as before on trigs at the track's own note; a trig with a NOTE lock, a CHRO pad or a MIDI note other than the track's now plays the hat at that note, which 0.1.0 ignored.
+0.1.0 played every note at the track's own pitch. A project saved with 0.1.0 opens with STR at TAPE and plays as before on trigs at the track's own note; a trig with a NOTE lock, a CHRO pad or a MIDI note other than the track's now plays the hat at that note, which 0.1.0 ignored. One exception: 0.1.0's E was an unlabelled dial that MIDI CC 23 could still set (panel turns could not); a sound saved with E set opens in FIX. Turn STR back to TAPE.
 
 ## Compatibility and limitations
 

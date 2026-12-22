@@ -67,10 +67,57 @@ HH ALLOY after HH LAB in the machine list; the SYNTH page with STR as a switch a
 CHRO mode's pads; TAPE and FIX by ear (FIX keeps the length when pitched); STR and other parameters locked on steps;
 played in patterns beside the other modules; saved the project and got it back. Reported as working.
 
+### Test procedure: hh-alloy 0.2.0-experimental, 2026-12-22
+
+Build: revision `ae37f76a8708` (the module folder as committed there; the uncommitted changes were the import
+records), package `hh-alloy.syx` SHA-256 `96d2a7262e63f24997b9e4dff966f656e192b1d297e1933d425a3acc7fdb99c2` (HA31:
+a voices development base, `machine:base -- analog-rytm-mkii --dev`, `f88f4a32`, so that the runner can drive it).
+`npm run test:procedure -- analog-rytm-mkii:hh-alloy --stock ../../firmware/stock/Analog-Rytm_MKII_OS1.74.syx --elemod /tmp/hh020-devbase/modwerk-base-analog-rytm-mkii-dev-f88f4a32.elemod --label HA31 --emu ../rytm-emu/target/release/dtboot --no-unit --out ../../out/procedure-hh-dev`,
+47 s. The same with the released voices base (`93c5cf27`) rebuilds HA30 (`995b76c3…`) at step 3; its step 5 cannot
+drive a release base (the link answers `bad request`). Emulator results are not hardware evidence; only what ran on
+the unit is.
+
+| # | Step | Layer | Result | Command | Evidence |
+|---|---|---|---|---|---|
+| 1 | Software checks | host | passed | `npm run module:doctor -- hh-alloy` | logs/01-software.log |
+| 2 | Beside every other module | contract | not run: modules:compat compares the Octatrack's modules only; Analog Rytm MKII has no gate beside every other module yet |  |  |
+| 3 | Name the build | host | passed | `node scripts/link-image.mjs --stock …/Analog-Rytm_MKII_OS1.74.syx --version HA31 --out …/hh-alloy.syx --elemod …/modwerk-base-analog-rytm-mkii-dev-f88f4a32.elemod --module analog-rytm-mkii:hh-alloy` | logs/03-build.log |
+| 4 | DSP cost model | contract | not run: the DSP cycle scan models the Octatrack's DSP only |  |  |
+| 5 | Emulator rehearsal | emulator | passed: the page case (its emulator reference recorded on this build after looking at the PNG: TUN DEC STK COL, STR off, two empty boxes, LEV); the six sound cases are the unit's | `python3 -B sdk/machines/analog-rytm-mkii/tools/rytm_test.py emu …/hh-alloy.syx sdk/machines/analog-rytm-mkii/tools/cases/hh-alloy --emu …/dtboot` | logs/05-emulator.log |
+| 6 | Read the unit | unit | not run: left alone with --no-unit |  |  |
+| 7 | Scripted unit pass | unit | not run: left alone with --no-unit (no development link on the tester's unit) |  |  |
+| 8 | Soak | unit | not run: no soak for Analog Rytm MKII yet |  |  |
+| 9 | Cost on the unit | unit | not run: no price on the unit for the Rytm yet; the emulator estimate above |  |  |
+| 10 | Put back | unit | not run: left alone with --no-unit |  |  |
+| 11 | Agent by hand | unit | not run: the agent has no link to the unit; the rytm-emu runs above |  |  |
+| 12 | Submitter's own stage | unit | sn1c's TSM6, above |  |  |
+
+#### Edge cases for this change
+
+| Case | Why this change makes it a risk | How run | Result |
+|---|---|---|---|
+| a 0.1.0 sound at the track's note | TAPE must stay 0.1.0's hit | rytm-emu, HA30 against HC10 (0.1.0) | pass: sample for sample |
+| a 0.1.0 sound with E set | E was an unlabelled dial in 0.1.0 and is STR now | rytm-emu on HC10: the CH track's index 16 (`0x8000e870`, `0x8000fa68`) after CC 23 = 127 and after 20 panel steps of E | known issue: CC 23 wrote 127, so such a sound opens in FIX; panel steps left 0 (README, changelog) |
+| notes far from the track's note | the new repitch and FIX's heads | host (−12..+12, note 95); rytm-emu notes 24..55 | pass |
+| STR changed while a hit rings | a hit keeps the mode it started with | host check | pass |
+| STR locked on a step | the lock reaches the voice through the borrowed switch record | rytm-emu, step 5 | pass: FIX from 16.02 ms, both bars |
+| STR's record borrowed from RST (id 224) | `ha_tick` writes STR's RAM record; RST's must stay as it is | rytm-emu (TSM6): RST and STR flip alike; `ha_tick` checks id 224 first and writes only STR's record | pass |
+| F and G | `MW_VOICE_NONE`: CCs and turns must not write them | rytm-emu on a scratch image (the base and HH Alloy with the empty-box change, before the STR switch): CC 19 and 21 at 127 leave indices 12 and 14, turns of F and G do nothing; without the change CC wrote 127 | pass |
+| the machine lists | `home` 9 moves HH ALLOY | rytm-emu, CH and OH lists | pass: after HH LAB on both |
+| project save and reload | STR lives in the sound | sn1c's unit (TSM6) | pass |
+| beside other modules | Track Swing times the trig the voice plays | sn1c's unit (TSM6, nine modules) | pass by ear |
+| FIX's CPU | two read heads | rytm-emu meter, scaled | about 3.9 % mean, 5.1 % dearest block (estimate); not measured on a unit |
+
+#### For the pull request
+
+Tested on a unit: TSM6 (`1e584555…`; this version's code, labelled 0.1.4-local, beside nine library modules), Analog Rytm MKII, OS 1.74, flashed, by sn1c.
+Edge cases: the table above, one row a case.
+
 ### Not tested
 
 - This build alone (HA30) on a unit, and the seven unit cases in
-  `sdk/machines/analog-rytm-mkii/tools/cases/hh-alloy/` (updated for STR); the page case needs a new reference.
+  `sdk/machines/analog-rytm-mkii/tools/cases/hh-alloy/` (updated for STR); on the unit the page case needs a new
+  reference (0.1.0's showed three unlabelled dials).
 - The CPU on the unit with FIX, a soak, FIX with slides by ear.
 
 ## Host tests (0.1.0-experimental, 28 Nov 2026)

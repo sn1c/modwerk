@@ -6,29 +6,29 @@
   "cores": [],
   "mods": [
     {
-      "file": "hh-alloy-0.1.0-experimental-os1.74.elemod",
-      "sha256": "94b251524e1a522807b67e30669780340f7ea21e3585dba927efa83a0a7c4214",
+      "file": "hh-alloy-0.2.0-experimental-os1.74.elemod",
+      "sha256": "5999972fb2ea58d38a6627000aa862d7df474a0352a45cea1744d2204e401c6a",
       "id": "hh-alloy",
-      "version": "0.1.0-experimental",
+      "version": "0.2.0-experimental",
       "device": "analog-rytm-mk2",
       "os": "1.74",
       "license": "GPL-3.0-or-later",
       "source": {
         "repo": "repeat98/modwerk",
-        "commit": "ec0e084ec812716182c3985a79e6c2e36c0a66a8",
-        "path": "sdk/imports/packages/hh-alloy/hh-alloy-0.1.0-experimental-os1.74.elemod"
+        "commit": "ae37f76a8708c13187ebf394b06af455ddf01eb6",
+        "path": "sdk/imports/packages/hh-alloy/hh-alloy-0.2.0-experimental-os1.74.elemod"
       },
       "title": "HH Alloy",
       "requires": [
         "core"
       ],
       "conflicts": [],
-      "summary": "HH ALLOY: a digital hi-hat played from a small 6-bit sample ROM of the author's own hit, at 32 kHz, on the CH and OH tracks, through the Rytm's own analog filter and AMP.",
-      "description": "One open hat, the author's own sound, kept at 6 bits and read at 32 kHz with the grain of the early-80s hat ROMs. DEC closes it from the whole 500 ms ring to a closed hat, taken at each hit so locked steps mix closed and open hats. STK pushes or softens the strike, COL tilts it darker or brighter, TUN reads it faster or slower.",
+      "summary": "HH ALLOY: a digital hi-hat played from a small 6-bit sample ROM of the author's own hit, at 32 kHz, on the CH and OH tracks, through the Rytm's own analog filter and AMP. It follows notes: TAPE repitches, FIX keeps the length.",
+      "description": "One open hat, the author's own sound, kept at 6 bits and read at 32 kHz with the grain of the early-80s hat ROMs. DEC closes it from the whole 500 ms ring to a closed hat, taken at each hit so locked steps mix closed and open hats. STK pushes or softens the strike, COL tilts it darker or brighter, TUN reads it faster or slower. Notes move it a semitone a note; the STR switch chooses TAPE, where a higher hat is also shorter, or FIX, where DEC alone sets the length.",
       "category": "Synthesis",
       "author": "chevyone",
       "needs_core": "0.7",
-      "on_unit": "Its author played this voice on an Analog Rytm MKII on OS 1.74 (HA21 and HA22, RAM-booted with a development base, 28 November 2026); it costs about 2.3 % of a block while it rings. This package has not run alone on a unit."
+      "on_unit": "This code ran on sn1c's Analog Rytm MKII on OS 1.74 (TSM6, flashed, beside nine other library modules, 22 December 2026; its package differs from this one only in the version and description): notes, TAPE and FIX, locks and saving. The voice costs about 2.3 % of a block in TAPE (0.1.0 on the author's unit); FIX more, about 3.9 % (emulator estimate). This package has not run alone on a unit."
     }
   ]
 }

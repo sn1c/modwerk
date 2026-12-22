@@ -7,7 +7,7 @@
       "New STR switch on E: TAPE (default) repitches as a sampler, so higher is shorter; FIX keeps the length DEC sets.",
       "F and G show stock's empty boxes instead of unlabelled dials.",
       "HH ALLOY now sits after HH BASIC and HH LAB in the CH and OH machine lists.",
-      "Projects saved with 0.1.0 open in TAPE; their NOTE locks and off-note MIDI or CHRO notes now play pitched."
+      "0.1.0 projects open in TAPE (FIX if MIDI CC 23 had set E); NOTE locks and off-note notes now play pitched."
     ]
   },
   {
