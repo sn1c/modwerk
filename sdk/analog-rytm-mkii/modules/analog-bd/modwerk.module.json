@@ -107,7 +107,8 @@
         "media/synth-808.png",
         "media/synth-909.png"
       ],
-      "captureRecord": "media/capture.json"
+      "captureRecord": "media/capture.json",
+      "retainedUiVersion": "0.2.3-experimental"
     }
   },
   "license": {
