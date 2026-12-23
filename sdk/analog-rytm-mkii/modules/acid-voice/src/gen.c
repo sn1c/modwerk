@@ -52,6 +52,8 @@
 #define W_ACCENT 0x0008
 #define W_SWING 0x0010
 #define W_SLIDE 0x0020
+#define W_OURS (W_TRIG | W_ACCENT | W_SLIDE)    // the bits a line writes; the rest (stock's swing trigs on every
+                                                // other step, a trigless lock) stay as the pattern has them
 
 #define SLOT_ACID 42
 #define SOUND_TRACKS 12
@@ -209,12 +211,12 @@ static void line_write(void)
     for (j = 0; j < STEPS; j++) {
         int i = j % val[K_LEN];
         if (line_trig[i]) {
-            w[j] = (unsigned short)((keep.words[j] & W_SWING) | W_TRIG | (line_acc[i] ? W_ACCENT : 0)
+            w[j] = (unsigned short)((keep.words[j] & ~W_OURS & ~W_LOCK_TRIG) | W_TRIG | (line_acc[i] ? W_ACCENT : 0)
                                     | (line_sld[i] ? W_SLIDE : 0));
             d[ROW_NOTE + j] = line_note[i];
             d[ROW_COND + j] = 0xff;
         } else {
-            w[j] = (unsigned short)(keep.words[j] & W_LOCK_TRIG);
+            w[j] = (unsigned short)(keep.words[j] & ~W_OURS);
             d[ROW_NOTE + j] = keep.notes[j];
             d[ROW_COND + j] = keep.conds[j];
         }
