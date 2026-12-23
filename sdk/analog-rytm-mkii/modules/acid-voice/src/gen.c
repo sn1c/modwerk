@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ACID GEN: a random bassline written into the active track. On an SY ACID 303 track, SRC pressed again on its SYNTH
-// page opens it over the page, and again closes it. Stock's SRC key has one page and never steps through the core's
-// page lists, so the module takes that press itself.
+// ACID GEN: a random bassline written into the active track, a page behind AMP on an SY ACID 303 track (AMP pressed
+// again: core_view_pages).
 //
 // A ROOT, B SCALE, C OCT (the chance of a note an octave up), D LEN (the phrase, repeated over the track's 64 steps),
 // E DENS (the chance of a trig), F ACC, G SLD, H SEED. Every turn writes the line again at once, while it plays: plain
@@ -12,6 +11,8 @@
 // (and the next turn keeps it as the one NO returns to). Leaving the page keeps the line too. A step's parameter locks
 // are left alone.
 #include <stdint.h>
+
+#include "analog-rytm-mk2/pages.h"
 
 // ---------------------------------------------------------------- OS 1.74
 #define PROJECT_AT 0x4017fa0a           // () -> the project
@@ -40,7 +41,6 @@
 #define VT_CHROM_PADS 0x401e1394
 #define VT_PLAY_MODE 0x40234f80
 
-#define VT_PAGE_VIEW 0x401e37ac        // a parameter page view: SRC's on page 0
 #define VT_DATA 0x28                    // a pattern track: its live bytes
 #define VT_NOTICE 16                    // its change notice
 #define STEPS 64
@@ -57,10 +57,9 @@
 
 #define SLOT_ACID 42
 #define SOUND_TRACKS 12
-#define PAGE_SRC 0
+#define PAGE_GEN 18                     // a page id no stock page or other module uses
 #define VIEW_PAGES 124                  // a view: its page list
 #define VIEW_SEL 140                    // and the selected index in it
-#define KEY_SRC 0x31
 #define KEY_FUNC 0x80
 #define KEY_YES 0x44
 #define KEY_NO 0x45
@@ -247,7 +246,25 @@ static void line_undo(void)
 }
 
 // ---------------------------------------------------------------- the page
-static int open_, redraw, pad_mode, pop_knob = -1, pop_ticks, list_turns[2], len_set, src_taken;
+static char *gen_view;                  // the AMP view, as core last asked shown with it
+static int redraw, pad_mode, pop_knob = -1, pop_ticks, list_turns[2], len_set;
+
+static const struct core_page gen_page = { PAGE_GEN, "ACID GEN", { 0 } };
+
+static const struct core_page *gen_info(int32_t page)
+{
+    (void)page;
+    return &gen_page;
+}
+
+static int32_t gen_shown(void *view)
+{
+    gen_view = (char *)view;
+    return track_is_acid(selected_track());
+}
+
+const struct core_page_fn acid_gen_page_fn = { PAGE_GEN, gen_info };
+const struct core_view_page acid_gen_view = { CORE_VIEW_AMP, PAGE_GEN, gen_shown };
 
 // The view stock shows under any views that leave it in sight (scenes, help, the LEDs' views; MUTE, CHRO and PLAY
 // held set pad_mode): 0 when a menu or another view hides it.
@@ -276,17 +293,12 @@ static char *top_view(void)
     return 0;
 }
 
-// SRC's SYNTH page is in sight on an SY ACID 303 track.
-static int on_synth_page(void)
-{
-    char *v = top_view();
-    return v && *(unsigned *)v == VT_PAGE_VIEW && (*(int **)(v + VIEW_PAGES))[*(int *)(v + VIEW_SEL)] == PAGE_SRC
-           && track_is_acid(selected_track());
-}
-
+// ACID GEN is the AMP view's page and in sight, on an SY ACID 303 track.
 static int up(void)
 {
-    return open_ && on_synth_page();
+    char *v = gen_view;
+    return v && top_view() == v && (*(int **)(v + VIEW_PAGES))[*(int *)(v + VIEW_SEL)] == PAGE_GEN
+           && track_is_acid(selected_track());
 }
 
 // -------- drawing: y counts down from the top row (0) here
@@ -377,7 +389,7 @@ static void draw_page(void *bmp)
 {
     int i;
     g_bmp = bmp;
-    rect(0, 0, HEAD_X1, 8, 1);          // the title over the kit's name; the tempo and the bottom bar stay
+    rect(0, 0, HEAD_X1, 8, 1);          // the title again, with the unkept mark; the tempo and the bottom bar stay
     title(keep.valid ? "ACID GEN *" : "ACID GEN");    // * an unkept line, until YES or NO
     rect(0, 10, 127, 53, 0);
     draw_line();
@@ -388,12 +400,8 @@ static void draw_page(void *bmp)
 void acid_gen_draw(void *bmp, void *ctrl)
 {
     (void)ctrl;
-    if (!open_)
-        return;
-    if (on_synth_page())
+    if (up())
         draw_page(bmp);
-    else if (!pad_mode && top_view())
-        open_ = 0;                      // another page or a menu: ACID GEN closes
 }
 
 void acid_gen_tick(char *ctrl)
@@ -466,23 +474,6 @@ int acid_gen_key(void *brain, char *event)
     int press = (flags & KEY_PRESSED) && !(flags & KEY_REPEAT);
 
     (void)brain;
-    if (key == KEY_SRC) {               // on the SYNTH page SRC opens ACID GEN, and again closes it (the line kept)
-        if (!(flags & KEY_PRESSED)) {
-            int taken = src_taken;
-            src_taken = 0;
-            return taken;
-        }
-        if (!on_synth_page() || pad_mode || ((is_key_held_t)IS_KEY_HELD_AT)(KEY_FUNC)) {
-            open_ = 0;
-            return 0;
-        }
-        if (press) {
-            open_ = !open_;
-            redraw = 1;
-        }
-        src_taken = 1;
-        return 1;
-    }
     if ((key == KEY_YES || key == KEY_NO) && up() && !pad_mode
         && !((is_key_held_t)IS_KEY_HELD_AT)(KEY_FUNC)) {
         if (press) {

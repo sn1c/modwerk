@@ -70,6 +70,32 @@
       "order": 50,
       "data": "2a0b0000",
       "relocs": []
+    },
+    {
+      "to": "core_page_fns",
+      "order": 40,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_gen_page_fn",
+          0
+        ]
+      ]
+    },
+    {
+      "to": "core_view_pages",
+      "order": 60,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_gen_view",
+          0
+        ]
+      ]
     }
   ],
   "collections": {},
@@ -78,8 +104,9 @@
   "claims": [
     "machine:42",
     "ui:SYNTH page of the SY ACID 303 machine",
-    "ui:SRC key on the SYNTH page of an SY ACID 303 track (ACID GEN)",
-    "ui:knobs A-H, YES, NO while ACID GEN is open"
+    "ui:AMP page key, a later press on SY ACID 303 tracks (ACID GEN page)",
+    "ui:knobs A-H, YES, NO on the ACID GEN page",
+    "page:18"
   ],
   "requires": [],
   "derive": null,

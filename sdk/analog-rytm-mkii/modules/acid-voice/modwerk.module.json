@@ -19,7 +19,7 @@
     "label": "ACID VOICE",
     "family": "Machine",
     "summary": "SY ACID 303: a 303-style voice with its own 303 filter, slide-trig glide and accents, and ACID GEN, a random bassline written into the track.",
-    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz, through Open303's TB-303 filter model. A slide trig glides into the next trig's note without restarting the oscillator or the envelope; an accent trig opens the filter and raises the level. The track's own analog filter, AMP and OVR come after it. On an SY ACID 303 track, SRC pressed again on the SYNTH page opens ACID GEN: eight knobs write a bassline into the track while it plays, and YES keeps it or NO puts the track back.",
+    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz, through Open303's TB-303 filter model. A slide trig glides into the next trig's note without restarting the oscillator or the envelope; an accent trig opens the filter and raises the level. The track's own analog filter, AMP and OVR come after it. On an SY ACID 303 track, AMP pressed twice opens ACID GEN: eight knobs write a bassline into the track while it plays, and YES keeps it or NO puts the track back.",
     "highlights": [
       "Glides on the sequencer's slide trigs.",
       "Accent trigs open the filter and get louder.",
@@ -29,11 +29,11 @@
     "usage": [
       "Select a track on pads 1 to 6, press FUNC + SRC, choose SY ACID 303 and press YES.",
       "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it stand out.",
-      "On the SYNTH page press SRC again for ACID GEN: turn any knob to write a line, YES keeps it, NO puts the track back, SRC returns to the SYNTH page."
+      "Press AMP twice for ACID GEN: turn any knob to write a line, YES keeps it, NO puts the track back, AMP again returns to the AMP page."
     ]
   },
   "access": {
-    "location": "The machine list of any track on pads 1 to 6: SY ACID 303, in the SY section. Its SYNTH page. ACID GEN: SRC pressed again on that page.",
+    "location": "The machine list of any track on pads 1 to 6: SY ACID 303, in the SY section. Its SYNTH page. ACID GEN: AMP pressed twice on that track.",
     "steps": [
       "Select a track and press FUNC + SRC.",
       "Choose SY ACID 303 and press YES."
@@ -67,8 +67,9 @@
     "claims": [
       "machine:42",
       "ui:SYNTH page of the SY ACID 303 machine",
-      "ui:SRC key on the SYNTH page of an SY ACID 303 track (ACID GEN)",
-      "ui:knobs A-H, YES, NO while ACID GEN is open"
+      "ui:AMP page key, a later press on SY ACID 303 tracks (ACID GEN page)",
+      "ui:knobs A-H, YES, NO on the ACID GEN page",
+      "page:18"
     ]
   },
   "resources": {
