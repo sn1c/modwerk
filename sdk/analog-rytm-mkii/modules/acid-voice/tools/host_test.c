@@ -159,28 +159,6 @@ int main(void)
     acc = run(&v, &k, 16, NULL);
     check(fabs(acc / plain - 1) < 0.02, "ACC 0: an accent changes nothing");
 
-    /* without the filter, the accent's sweep into the analog FRQ word: up to an octave (6144) */
-    k = knobs_default();
-    k.acc = 127;
-    memset(&v, 0, sizeof v);
-    ac_hit(&v, &k, 0);
-    run(&v, &k, 100, NULL);
-    check(ac_frq_offset(&v, &k) == 0, "a plain note does not move the analog cutoff");
-    ac_hit(&v, &k, AC_ACCENT);
-    run(&v, &k, 22, NULL);                      /* 15 ms */
-    int32_t o15 = ac_frq_offset(&v, &k), top = 0;
-    for (int b = 0; b < 600; b++) {
-        run(&v, &k, 1, NULL);
-        int32_t o = ac_frq_offset(&v, &k);
-        top = o > top ? o : top;
-    }
-    printf("      accent sweep: %d after 15 ms, top %d (an octave 6144), %d after 400 ms\n", o15, top,
-           ac_frq_offset(&v, &k));
-    check(o15 > 0.3 * 6144 && top < 6144 && ac_frq_offset(&v, &k) < 0.2 * 6144,
-          "an accent sweeps the analog cutoff up, under an octave, and back");
-    k.acc = 0;
-    check(ac_frq_offset(&v, &k) == 0, "ACC 0: no sweep");
-
     /* extremes: no wrap, everything within full scale */
     memset(&v, 0, sizeof v);
     struct ac_knobs x = { 127, 127, 127, 127, 127, 0, 127, ratio_of(35), 0, 0, 0, 0, 0 };

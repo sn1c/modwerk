@@ -48,6 +48,5 @@ int32_t ac_glide_k(int sld);
 int32_t ac_accent_k(int adc);
 void ac_tb_coeffs(int32_t log2_hz, int32_t r, struct ac_tb *c);
 int32_t ac_cutoff(const struct ac_knobs *k, int32_t env, int32_t sweep);
-int32_t ac_frq_offset(const struct ac_voice *s, const struct ac_knobs *k);
 
 #endif

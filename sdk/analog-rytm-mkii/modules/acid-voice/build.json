@@ -24,19 +24,6 @@
       ]
     },
     {
-      "to": "core_machines",
-      "order": 51,
-      "data": "00000000",
-      "relocs": [
-        [
-          0,
-          "abs32",
-          "sym:acid_machine_a",
-          0
-        ]
-      ]
-    },
-    {
       "to": "mw_voices",
       "order": 50,
       "data": "00000000",
@@ -50,28 +37,9 @@
       ]
     },
     {
-      "to": "mw_voices",
-      "order": 51,
-      "data": "00000000",
-      "relocs": [
-        [
-          0,
-          "abs32",
-          "sym:acid_voice_a",
-          0
-        ]
-      ]
-    },
-    {
       "to": "mw_machine_sections",
       "order": 50,
       "data": "2a0b0000",
-      "relocs": []
-    },
-    {
-      "to": "mw_machine_sections",
-      "order": 51,
-      "data": "260b0000",
       "relocs": []
     }
   ],
@@ -80,9 +48,7 @@
   "regions": [],
   "claims": [
     "machine:42",
-    "machine:38",
-    "ui:SYNTH page of the SY ACID 303 machine",
-    "ui:SYNTH page of the SY ACID VCF machine"
+    "ui:SYNTH page of the SY ACID 303 machine"
   ],
   "requires": [],
   "derive": null,

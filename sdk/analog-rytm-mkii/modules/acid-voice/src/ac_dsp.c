@@ -71,7 +71,6 @@
 #define POST_HP2 Q31(0.0048839)         /* 37.4 Hz */
 #define SWEEP_K Q31(0.0444444)          /* (2/3 ms) / 15 ms */
 #define AMP_K Q31(0.00054201)           /* (2/3 ms) / 1230 ms */
-#define FRQ_OCTAVE 6144                 /* the analog FRQ word: (FRQ - 0x4000) x 2 in 8.8, a semitone a step */
 #define DEC_200 ((int32_t)((11184811u / 200u) << 7))   /* the envelope's fall a block at 200 ms */
 #define DEC_DECADE Q24(3.321928 / 127)  /* DEC 127 is ten times as long */
 #define UNIT_SHIFT 4                    /* the ladder's input: the oscillator / 16, 1/32 of full scale */
@@ -182,13 +181,6 @@ int32_t ac_cutoff(const struct ac_knobs *k, int32_t env, int32_t sweep)
     int32_t scale = lo + (hi - lo) / 127 * k->cut;
     int32_t off = OFF + k->cut * OFF_CUT;
     return LOG2_314 + k->cut * CUT_STEP + qmul(scale, env - off) + (qmul(sweep, level(k->acc)) >> 7);
-}
-
-/* Without the filter: the accent's sweep (its envelope through the 15 ms lag) x ACC, in units of
- * the analog filter's frequency word, up to an octave (Open303's accent, at ACC 127) */
-int32_t ac_frq_offset(const struct ac_voice *s, const struct ac_knobs *k)
-{
-    return qmul(qmul(s->sweep, level(k->acc)), FRQ_OCTAVE);
 }
 
 /* the amp's gain, Q28: (amp + 0.45 env + 4 ACC env on an accented note) x AMP_NORM */
@@ -318,7 +310,6 @@ void ac_render(struct ac_voice *s, const struct ac_knobs *k, int32_t *out)
         g0 = (1 << 29) + (qmul(s->accent, level(k->acc)) >> 2);
         s->accent -= qmul(s->accent, ac_accent_k(k->adc));
         g1 = (1 << 29) + (qmul(s->accent, level(k->acc)) >> 2);
-        s->sweep += qmul(s->accent - s->sweep, SWEEP_K);
     }
     int32_t dg = (g1 - g0) / AC_FRAMES, g = g0;
     int32_t y1 = s->y[0], y2 = s->y[1], y3 = s->y[2], y4 = s->y[3], fbl = s->fbl, hpl = s->hpl, phl = s->phl, ph2 = s->ph2;

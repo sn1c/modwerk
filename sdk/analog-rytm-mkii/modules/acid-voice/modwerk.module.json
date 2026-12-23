@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "acid-voice",
   "name": "Acid Voice",
-  "version": "0.0.2-local",
+  "version": "0.0.3-local",
   "machine": "analog-rytm-mkii",
   "category": "machines",
   "exclusive": false,
@@ -18,23 +18,23 @@
   "presentation": {
     "label": "ACID VOICE",
     "family": "Machine",
-    "summary": "SY ACID 303 and SY ACID VCF: a 303-style voice with slide-trig glide and accents. SY ACID 303 runs its own 303 filter; SY ACID VCF uses the Rytm's analog filter, whose envelope runs on through slides and opens on accents.",
-    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz. A slide trig glides into the next trig's note without restarting the oscillator; an accent trig raises the level by up to 6 dB, falling with ADC. The track's own analog filter, AMP and OVR shape it.",
+    "summary": "SY ACID 303: a 303-style voice with its own 303 filter, slide-trig glide and accents.",
+    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz, through Open303's TB-303 filter model. A slide trig glides into the next trig's note without restarting the oscillator or the envelope; an accent trig opens the filter and raises the level. The track's own analog filter, AMP and OVR come after it.",
     "highlights": [
       "Glides on the sequencer's slide trigs.",
-      "Louder on accent trigs.",
-      "Saw to square on one knob, a sub and a drive."
+      "Accent trigs open the filter and get louder.",
+      "A 303's panel: TUN CUT RES ENV / DEC ACC WAV LEV."
     ],
     "usage": [
-      "Select the BD track, press FUNC + SRC, choose SY ACID 303 or SY ACID VCF and press YES.",
-      "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it louder."
+      "Select a track on pads 1 to 6, press FUNC + SRC, choose SY ACID 303 and press YES.",
+      "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it stand out."
     ]
   },
   "access": {
-    "location": "The machine list of any track on pads 1 to 8: SY ACID 303 and SY ACID VCF, in the SY section. Their SYNTH pages.",
+    "location": "The machine list of any track on pads 1 to 6: SY ACID 303, in the SY section. Its SYNTH page.",
     "steps": [
       "Select a track and press FUNC + SRC.",
-      "Choose SY ACID 303 or SY ACID VCF and press YES."
+      "Choose SY ACID 303 and press YES."
     ],
     "screenshots": []
   },
@@ -57,9 +57,7 @@
     "events": [],
     "claims": [
       "machine:42",
-      "machine:38",
-      "ui:SYNTH page of the SY ACID 303 machine",
-      "ui:SYNTH page of the SY ACID VCF machine"
+      "ui:SYNTH page of the SY ACID 303 machine"
     ]
   },
   "resources": {
@@ -73,7 +71,7 @@
   },
   "evidence": {
     "tier": "none",
-    "moduleVersion": "0.0.2-local",
+    "moduleVersion": "0.0.3-local",
     "sourceSha256": null,
     "reports": [],
     "hardware": null,
