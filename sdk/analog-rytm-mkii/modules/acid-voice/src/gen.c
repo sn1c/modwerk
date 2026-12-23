@@ -66,6 +66,7 @@
 #define KEY_REPEAT 8
 #define CTRL_REDRAW 0x20
 #define LIST_DETENTS 2                  // ROOT and SCALE step every two detents, as stock's lists
+#define PERCENT_STEP 5                  // OCT, DENS, ACC and SLD: 5 % a detent, whatever the knob's speed
 #define POP_TICKS 20                    // a turned knob shows its value about a second
 
 typedef uint32_t word_t;
@@ -304,7 +305,7 @@ static void text(int cx, int y, const char *fmt, int v, const char *s)
 }
 
 #define HEAD_X1 68                      // the header's left box, as stock draws the kit's name
-#define HEAD_Y 9
+#define HEAD_Y 6                        // the bottom row of the title, as stock's kit name (rows 2-6)
 #define HEAD_INK 1                      // the title dark on the light box
 
 static void title(const char *t)
@@ -328,14 +329,17 @@ static void knob_label(int i)
         text(cx, y, 0, 0, knob_name[i]);
 }
 
-// The line as the track plays it: a bar a trig at its pitch, thicker on an accent, joined to the next on a slide.
+// The line as the track plays it: a bar a trig at its pitch (the root at the bottom, two octaves up), three rows tall on
+// an accent; a slide runs on to the step's end and climbs or falls to the next note.
 #define ROLL_TOP 22
 #define ROLL_BOTTOM 44
 #define ROLL_X0 4
 #define ROLL_X1 123
+#define ACCENT_ROWS 3
 static void draw_line(void)
 {
     int track = selected_track(), shown, i, sw, lo = NOTE_BASE + val[K_ROOT];
+    signed char ys[STEPS];
     word_t pattern = live_pattern();
     void *trk = pattern && track_is_acid(track) ? track_of(pattern, track) : 0;
     unsigned char *d = trk ? track_data(trk) : 0;
@@ -348,15 +352,22 @@ static void draw_line(void)
     sw = (ROLL_X1 - ROLL_X0 + 1) / shown;
     sw = sw < 1 ? 1 : sw;
     for (i = 0; i < shown; i++) {
-        int x = ROLL_X0 + i * sw, note = d[ROW_NOTE + i], y, k;
-        if (!(w[i] & 1))
-            continue;
-        k = note == 0xff ? 0 : note - lo;
+        int note = d[ROW_NOTE + i], k = note == 0xff ? 0 : note - lo;
         k = k < 0 ? 0 : k > 23 ? 23 : k;
-        y = ROLL_BOTTOM - k * (ROLL_BOTTOM - ROLL_TOP) / 23;
-        rect(x, y - ((w[i] & W_ACCENT) ? 1 : 0), x + (sw > 2 ? sw - 2 : 0), y, 1);
-        if ((w[i] & W_SLIDE) && sw > 1)
-            rect(x + sw - 1, y, x + sw - 1, y, 1);
+        ys[i] = (signed char)(w[i] & 1 ? ROLL_BOTTOM - k * (ROLL_BOTTOM - ROLL_TOP) / 23 : -1);
+    }
+    for (i = 0; i < shown; i++) {
+        int x = ROLL_X0 + i * sw, y = ys[i], slide = (w[i] & W_SLIDE) && sw > 2, x1, next;
+        if (y < 0)
+            continue;
+        x1 = slide ? x + sw - 1 : x + (sw > 2 ? sw - 2 : 0);
+        rect(x, y - ((w[i] & W_ACCENT) ? ACCENT_ROWS - 1 : 0), x + (sw > 2 ? sw - 2 : 0), y, 1);
+        if (!slide)
+            continue;
+        rect(x, y, x1, y, 1);
+        next = ys[(i + 1) % shown];
+        if (next >= 0)
+            rect(x1, next < y ? next : y, x1, next < y ? y : next, 1);
     }
 }
 
@@ -430,8 +441,12 @@ int acid_gen_enc(void *brain, char *event)
             v += *t > 0 ? 1 : -1;
             *t = 0;
         }
-    } else
-        v += d;
+    } else if (k == K_SEED)
+        v += d;                         // any seed will do: stock's speed-up
+    else if (k == K_LEN)
+        v += d > 0 ? 1 : d < 0 ? -1 : 0;
+    else
+        v += d > 0 ? PERCENT_STEP : d < 0 ? -PERCENT_STEP : 0;
     v = v < val_min[k] ? val_min[k] : v > val_max[k] ? val_max[k] : v;
     pop_knob = k;
     pop_ticks = POP_TICKS;

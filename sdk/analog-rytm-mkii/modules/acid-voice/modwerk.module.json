@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "acid-voice",
   "name": "Acid Voice",
-  "version": "0.0.4-local",
+  "version": "0.0.5-local",
   "machine": "analog-rytm-mkii",
   "category": "machines",
   "exclusive": false,
@@ -82,7 +82,7 @@
   },
   "evidence": {
     "tier": "none",
-    "moduleVersion": "0.0.4-local",
+    "moduleVersion": "0.0.5-local",
     "sourceSha256": null,
     "reports": [],
     "hardware": null,
