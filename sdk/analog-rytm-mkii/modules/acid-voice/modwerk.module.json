@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "id": "acid-voice",
   "name": "Acid Voice",
-  "version": "0.0.3-local",
+  "version": "0.0.4-local",
   "machine": "analog-rytm-mkii",
   "category": "machines",
   "exclusive": false,
@@ -18,20 +18,22 @@
   "presentation": {
     "label": "ACID VOICE",
     "family": "Machine",
-    "summary": "SY ACID 303: a 303-style voice with its own 303 filter, slide-trig glide and accents.",
-    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz, through Open303's TB-303 filter model. A slide trig glides into the next trig's note without restarting the oscillator or the envelope; an accent trig opens the filter and raises the level. The track's own analog filter, AMP and OVR come after it.",
+    "summary": "SY ACID 303: a 303-style voice with its own 303 filter, slide-trig glide and accents, and ACID GEN, a random bassline written into the track.",
+    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz, through Open303's TB-303 filter model. A slide trig glides into the next trig's note without restarting the oscillator or the envelope; an accent trig opens the filter and raises the level. The track's own analog filter, AMP and OVR come after it. On an SY ACID 303 track, SRC pressed again on the SYNTH page opens ACID GEN: eight knobs write a bassline into the track while it plays, and YES keeps it or NO puts the track back.",
     "highlights": [
       "Glides on the sequencer's slide trigs.",
       "Accent trigs open the filter and get louder.",
-      "A 303's panel: TUN CUT RES ENV / DEC ACC WAV LEV."
+      "A 303's panel: TUN CUT RES ENV / DEC ACC WAV LEV.",
+      "ACID GEN: a seeded bassline (root, scale, octave jumps, length, density, accents, slides) written into the track."
     ],
     "usage": [
       "Select a track on pads 1 to 6, press FUNC + SRC, choose SY ACID 303 and press YES.",
-      "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it stand out."
+      "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it stand out.",
+      "On the SYNTH page press SRC again for ACID GEN: turn any knob to write a line, YES keeps it, NO puts the track back, SRC returns to the SYNTH page."
     ]
   },
   "access": {
-    "location": "The machine list of any track on pads 1 to 6: SY ACID 303, in the SY section. Its SYNTH page.",
+    "location": "The machine list of any track on pads 1 to 6: SY ACID 303, in the SY section. Its SYNTH page. ACID GEN: SRC pressed again on that page.",
     "steps": [
       "Select a track and press FUNC + SRC.",
       "Choose SY ACID 303 and press YES."
@@ -47,17 +49,26 @@
     "conflicts": [],
     "limitations": [
       "Built for OS 1.74 only, on the Modwerk base's digital voices.",
-      "Local prototype: not tested on a unit."
+      "Local prototype: not tested on a unit.",
+      "ACID GEN leaves a step's parameter locks alone: a step with a TUN lock plays the new note transposed."
     ]
   },
   "platform": {
     "kind": "elemod",
     "core": "0.7",
     "build": "build.json",
-    "events": [],
+    "events": [
+      "ev_project",
+      "ev_draw",
+      "ev_tick",
+      "ev_enc",
+      "ev_key"
+    ],
     "claims": [
       "machine:42",
-      "ui:SYNTH page of the SY ACID 303 machine"
+      "ui:SYNTH page of the SY ACID 303 machine",
+      "ui:SRC key on the SYNTH page of an SY ACID 303 track (ACID GEN)",
+      "ui:knobs A-H, YES, NO while ACID GEN is open"
     ]
   },
   "resources": {
@@ -71,7 +82,7 @@
   },
   "evidence": {
     "tier": "none",
-    "moduleVersion": "0.0.3-local",
+    "moduleVersion": "0.0.4-local",
     "sourceSha256": null,
     "reports": [],
     "hardware": null,

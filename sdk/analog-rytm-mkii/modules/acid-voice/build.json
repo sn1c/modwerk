@@ -3,12 +3,41 @@
   "sources": [
     "src/machine.c",
     "src/ac_dsp.c",
-    "src/ac_trig.s"
+    "src/ac_trig.s",
+    "src/gen.c"
   ],
   "defsym": {},
-  "cflags": [],
+  "cflags": [
+    "-fno-late-combine-instructions"
+  ],
   "weak": [],
-  "subscribe": [],
+  "subscribe": [
+    {
+      "event": "ev_project",
+      "fn": "acid_gen_project",
+      "order": 50
+    },
+    {
+      "event": "ev_draw",
+      "fn": "acid_gen_draw",
+      "order": 50
+    },
+    {
+      "event": "ev_tick",
+      "fn": "acid_gen_tick",
+      "order": 50
+    },
+    {
+      "event": "ev_enc",
+      "fn": "acid_gen_enc",
+      "order": 60
+    },
+    {
+      "event": "ev_key",
+      "fn": "acid_gen_key",
+      "order": 60
+    }
+  ],
   "contribute": [
     {
       "to": "core_machines",
@@ -48,7 +77,9 @@
   "regions": [],
   "claims": [
     "machine:42",
-    "ui:SYNTH page of the SY ACID 303 machine"
+    "ui:SYNTH page of the SY ACID 303 machine",
+    "ui:SRC key on the SYNTH page of an SY ACID 303 track (ACID GEN)",
+    "ui:knobs A-H, YES, NO while ACID GEN is open"
   ],
   "requires": [],
   "derive": null,
