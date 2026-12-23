@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "src/machine.c",
+    "src/ac_dsp.c",
+    "src/ac_trig.s"
+  ],
+  "defsym": {},
+  "cflags": [],
+  "weak": [],
+  "subscribe": [],
+  "contribute": [
+    {
+      "to": "core_machines",
+      "order": 50,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_machine",
+          0
+        ]
+      ]
+    },
+    {
+      "to": "core_machines",
+      "order": 51,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_machine_a",
+          0
+        ]
+      ]
+    },
+    {
+      "to": "mw_voices",
+      "order": 50,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_voice",
+          0
+        ]
+      ]
+    },
+    {
+      "to": "mw_voices",
+      "order": 51,
+      "data": "00000000",
+      "relocs": [
+        [
+          0,
+          "abs32",
+          "sym:acid_voice_a",
+          0
+        ]
+      ]
+    },
+    {
+      "to": "mw_machine_sections",
+      "order": 50,
+      "data": "2a0b0000",
+      "relocs": []
+    },
+    {
+      "to": "mw_machine_sections",
+      "order": 51,
+      "data": "260b0000",
+      "relocs": []
+    }
+  ],
+  "collections": {},
+  "copied": [],
+  "regions": [],
+  "claims": [
+    "machine:42",
+    "machine:38",
+    "ui:SYNTH page of the SY ACID 303 machine",
+    "ui:SYNTH page of the SY ACID VCF machine"
+  ],
+  "requires": [],
+  "derive": null,
+  "releases": {
+    "1.74": {
+      "defsym": {},
+      "cflags": [],
+      "sites": [
+        {
+          "addr": "0x4009b082",
+          "len": 8,
+          "stockSha256": "cf8007a917f8cf86c5af5e8d99a8d4264199c7e37381902172170630cd2472a2",
+          "op": "jmp",
+          "target": "ac_trig_fire"
+        }
+      ]
+    }
+  }
+}

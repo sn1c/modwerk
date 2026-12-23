@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 3,
+  "id": "acid-voice",
+  "name": "Acid Voice",
+  "version": "0.0.2-local",
+  "machine": "analog-rytm-mkii",
+  "category": "machines",
+  "exclusive": false,
+  "author": {
+    "github": "sn1c",
+    "credits": [
+      "sn1c"
+    ]
+  },
+  "maintainers": [
+    "sn1c"
+  ],
+  "presentation": {
+    "label": "ACID VOICE",
+    "family": "Machine",
+    "summary": "SY ACID 303 and SY ACID VCF: a 303-style voice with slide-trig glide and accents. SY ACID 303 runs its own 303 filter; SY ACID VCF uses the Rytm's analog filter, whose envelope runs on through slides and opens on accents.",
+    "overview": "A band-limited saw and square computed on the Rytm's ColdFire at 48 kHz. A slide trig glides into the next trig's note without restarting the oscillator; an accent trig raises the level by up to 6 dB, falling with ADC. The track's own analog filter, AMP and OVR shape it.",
+    "highlights": [
+      "Glides on the sequencer's slide trigs.",
+      "Louder on accent trigs.",
+      "Saw to square on one knob, a sub and a drive."
+    ],
+    "usage": [
+      "Select the BD track, press FUNC + SRC, choose SY ACID 303 or SY ACID VCF and press YES.",
+      "Place trigs with notes; set slide on a trig to glide into the next one, accent to make it louder."
+    ]
+  },
+  "access": {
+    "location": "The machine list of any track on pads 1 to 8: SY ACID 303 and SY ACID VCF, in the SY section. Their SYNTH pages.",
+    "steps": [
+      "Select a track and press FUNC + SRC.",
+      "Choose SY ACID 303 or SY ACID VCF and press YES."
+    ],
+    "screenshots": []
+  },
+  "controls": [],
+  "compatibility": {
+    "releases": [
+      "1.74"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "limitations": [
+      "Built for OS 1.74 only, on the Modwerk base's digital voices.",
+      "Local prototype: not tested on a unit."
+    ]
+  },
+  "platform": {
+    "kind": "elemod",
+    "core": "0.7",
+    "build": "build.json",
+    "events": [],
+    "claims": [
+      "machine:42",
+      "machine:38",
+      "ui:SYNTH page of the SY ACID 303 machine",
+      "ui:SYNTH page of the SY ACID VCF machine"
+    ]
+  },
+  "resources": {
+    "memoryBytes": 0,
+    "fastBytes": 0,
+    "load": {
+      "display": "Not measured",
+      "method": "unmeasured",
+      "conditions": "Not measured yet."
+    }
+  },
+  "evidence": {
+    "tier": "none",
+    "moduleVersion": "0.0.2-local",
+    "sourceSha256": null,
+    "reports": [],
+    "hardware": null,
+    "verifiedBy": null
+  },
+  "tests": {
+    "report": "TESTING.md",
+    "summary": "Host tests (tools/host_test.c); rytm-emu."
+  },
+  "license": {
+    "spdx": "GPL-3.0-or-later",
+    "file": "LICENSE",
+    "declaration": "Original work: no code, samples or tables from any instrument."
+  },
+  "media": [
+    {
+      "path": "media/thumbnail.svg",
+      "kind": "thumbnail",
+      "caption": "SY ACID",
+      "alt": "A saw wave that glides up between two notes.",
+      "credit": "sn1c",
+      "license": "GPL-3.0-or-later",
+      "source": "Original illustration."
+    }
+  ]
+}
