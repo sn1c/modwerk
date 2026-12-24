@@ -27,3 +27,9 @@ ones, 12 % of plain ones. The 0.0.6 cases again.
 ROOT C2, MIN, OCT 20 %: 19 % of the notes jump, 9 % down, notes 36-70; ROOT C1: every jump up; B4: notes 71-95. Played
 lines at C2, C1 and B4 (OCT 50 %) sound each trig's note within 0.15 semitone; the line drawn from an octave under
 the root, three octaves up. The 0.0.7 cases again.
+
+0.0.9, rytm-emu: SLD 100 % with DENS 100 % went silent from the third bar (0.0.8: LT's peak 0.245, 0.014, 0.003,
+then 0): every step slid into the next, round the loop too, so the envelopes never restarted. Now at most three slides
+run in a row, counted round the phrase's loop (host, 1000 seeds, LEN 1-64, DENS 70/100, SLD 25/100: longest run 3;
+SLD 100 % still slides 60-75 % of the trigs). Played, the same settings hold LT's peak at 0.24-0.28 every bar. The
+0.0.8 cases again.

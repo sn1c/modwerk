@@ -8,7 +8,7 @@
 // for the same settings. Each choice rolls on its own for each step, so DENS adds and takes away notes without moving
 // the others, and SEED gives another line. The root takes 30 % of the notes and the scale's 3rd, 5th and 7th come three
 // times as often as its other notes; an accented note jumps an octave twice as often as OCT, a plain one less, so OCT
-// stays the share.
+// stays the share. At most three slides run in a row.
 //
 // The first turn keeps the track's trigs, notes and conditions as they were; NO puts them back, YES keeps the line
 // (and the next turn keeps it as the one NO returns to). Leaving the page keeps the line too. A step's parameter locks
@@ -148,6 +148,26 @@ static int oct_chance(int accent)
     return plain < 0 ? 0 : plain;
 }
 
+// A slid-into note keeps the voice's envelopes, so a chain of slides fades out: at most SLIDE_RUN slides in a row,
+// counted on round the phrase's loop.
+#define SLIDE_RUN 3
+static void slide_runs(int len)
+{
+    int start = 0, run = 0, k, i;
+    while (start < len && line_sld[start])
+        start++;
+    if (start == len)
+        line_sld[start = len - 1] = 0;
+    for (k = 1; k <= len; k++) {
+        i = (start + k) % len;
+        run = line_sld[i] ? run + 1 : 0;
+        if (run > SLIDE_RUN) {
+            line_sld[i] = 0;
+            run = 0;
+        }
+    }
+}
+
 static void line_make(void)
 {
     const signed char *sc = scales[val[K_SCALE]];
@@ -172,6 +192,7 @@ static void line_make(void)
         line_note[i] = (unsigned char)note;
         line_sld[i] = line_trig[i] && len > 1 && line_trig[(i + 1) % len] && chance(i, 7, val[K_SLD]);
     }
+    slide_runs(len);
 }
 
 // ---------------------------------------------------------------- the track
