@@ -2,10 +2,12 @@
 // ACID GEN: a random bassline written into the active track, a page behind AMP on an SY ACID 303 track (AMP pressed
 // again: core_view_pages).
 //
-// A ROOT, B SCALE, C OCT (the chance of a note an octave up), D LEN (the phrase, repeated over the track's 64 steps),
-// E DENS (the chance of a trig), F ACC, G SLD, H SEED. Every turn writes the line again at once, while it plays: plain
-// trigs with notes, accents and slides, the same line for the same settings. Each choice rolls on its own for each
-// step, so DENS adds and takes away notes without moving the others, and SEED gives another line.
+// A ROOT (the line's lowest note, C1 to B4), B SCALE, C OCT (the share of notes an octave up), D LEN (the phrase,
+// repeated over the track's 64 steps), E DENS (the chance of a trig), F ACC, G SLD, H SEED. Every turn writes the line
+// again at once, while it plays: plain trigs with notes, accents and slides, the same line for the same settings. Each
+// choice rolls on its own for each step, so DENS adds and takes away notes without moving the others, and SEED gives
+// another line. The root takes 30 % of the notes and the scale's 3rd, 5th and 7th come three times as often as its
+// other notes; an accented note jumps an octave twice as often as OCT, a plain one less, so OCT stays the share.
 //
 // The first turn keeps the track's trigs, notes and conditions as they were; NO puts them back, YES keeps the line
 // (and the next turn keeps it as the one NO returns to). Leaving the page keeps the line too. A step's parameter locks
@@ -66,7 +68,7 @@
 #define KEY_PRESSED 1
 #define KEY_REPEAT 8
 #define CTRL_REDRAW 0x20
-#define LIST_DETENTS 2                  // ROOT and SCALE step every two detents, as stock's lists
+#define LIST_DETENTS 2                  // SCALE steps every two detents, as stock's lists; ROOT a semitone a detent
 #define PERCENT_STEP 5                  // OCT, DENS, ACC and SLD: 5 % a detent, whatever the knob's speed
 #define POP_TICKS 20                    // a turned knob shows its value about a second
 
@@ -83,8 +85,11 @@ typedef void (*notice_t)(void *self, void *info);
 
 // ---------------------------------------------------------------- the settings
 enum { K_ROOT, K_SCALE, K_OCT, K_LEN, K_DENS, K_ACC, K_SLD, K_SEED, KNOBS };
-static int val[KNOBS] = { 0, 0, 20, 16, 70, 30, 25, 0 };
-static const int val_max[KNOBS] = { 11, 5, 100, STEPS, 100, 100, 100, 999 };
+#define NOTE_LOW 36                     // ROOT C1 (32.7 Hz): stock plays every note below it at one pitch
+#define ROOT_NOTES 48                   // C1 to B4
+#define NOTE_HIGH 95                    // B5: stock plays every note above it at B5, so a line's note an octave down
+static int val[KNOBS] = { 12, 0, 20, 16, 70, 30, 25, 0 };
+static const int val_max[KNOBS] = { ROOT_NOTES - 1, 5, 100, STEPS, 100, 100, 100, 999 };
 static const int val_min[KNOBS] = { 0, 0, 0, 1, 0, 0, 0, 0 };
 static const char knob_name[KNOBS][5] = { "ROOT", "SCAL", "OCT", "LEN", "DENS", "ACC", "SLD", "SEED" };
 static const char root_name[12][3] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -97,8 +102,13 @@ static const signed char scales[6][13] = {
     { 0, 2, 4, 5, 7, 9, 11, -1 },
     { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1 },
 };
-#define NOTE_BASE 48                    // ROOT C: the note SY ACID 303 plays at 65.4 Hz
 #define ROOT_SHARE 30                   // of the notes, in percent, the root
+#define STRONG_WEIGHT 3                 // the 3rd, 5th and 7th against the scale's other notes
+
+static int weight(int semis)
+{
+    return semis == 3 || semis == 4 || semis == 7 || semis == 10 || semis == 11 ? STRONG_WEIGHT : 1;
+}
 
 // ---------------------------------------------------------------- the line
 static unsigned char line_trig[STEPS], line_note[STEPS], line_acc[STEPS], line_sld[STEPS];
@@ -124,20 +134,36 @@ static int chance(int step, int choice, int percent)
     return (int)(roll(step, choice) % 100u) < percent;
 }
 
+// An accented note's chance of the octave up, twice OCT's, and a plain note's, what keeps the two at OCT's share.
+static int oct_chance(int accent)
+{
+    int oct = val[K_OCT], acc = val[K_ACC], up = oct * 2 > 100 ? 100 : oct * 2, plain;
+    if (acc >= 100)
+        return oct;
+    if (accent)
+        return up;
+    plain = (100 * oct - acc * up) / (100 - acc);
+    return plain < 0 ? 0 : plain;
+}
+
 static void line_make(void)
 {
     const signed char *sc = scales[val[K_SCALE]];
-    int len = val[K_LEN], n = 0, i;
-    while (sc[n] >= 0)
-        n++;
+    int len = val[K_LEN], total = 0, i;
+    for (i = 1; sc[i] >= 0; i++)
+        total += weight(sc[i]);
     for (i = 0; i < len; i++)
         line_trig[i] = i == 0 || chance(i, 1, val[K_DENS]);
     for (i = 0; i < len; i++) {
-        int deg = chance(i, 2, ROOT_SHARE) ? 0 : (int)(roll(i, 3) % (unsigned)n);
-        line_note[i] = (unsigned char)(NOTE_BASE + val[K_ROOT] + sc[deg] + (chance(i, 4, val[K_OCT]) ? 12 : 0));
+        int deg = 0, r, note;
         line_acc[i] = line_trig[i] && chance(i, 5, val[K_ACC]);
         if (line_acc[i] && i > 0 && line_acc[i - 1])
             line_acc[i] = chance(i, 6, val[K_ACC] / 4);     // rarely two in a row
+        if (!chance(i, 2, ROOT_SHARE))
+            for (r = (int)(roll(i, 3) % (unsigned)total), deg = 1; r >= weight(sc[deg]); deg++)
+                r -= weight(sc[deg]);
+        note = NOTE_LOW + val[K_ROOT] + sc[deg] + (chance(i, 4, oct_chance(line_acc[i])) ? 12 : 0);
+        line_note[i] = (unsigned char)(note > NOTE_HIGH ? note - 12 : note);
         line_sld[i] = line_trig[i] && len > 1 && line_trig[(i + 1) % len] && chance(i, 7, val[K_SLD]);
     }
 }
@@ -312,8 +338,10 @@ static void rect(int x0, int y0, int x1, int y1, int on)
 static void text(int cx, int y, const char *fmt, int v, const char *s)
 {
     void *font = ((text_font_t)TEXT_FONT_AT)((void *)TEXT_CTX_AT);
-    if (s)
+    if (!fmt)
         ((text_draw_t)TEXT_DRAW_AT)(g_bmp, font, cx, 63 - y, 1, 0, "XXXX", "%s", s);
+    else if (s)
+        ((text_draw_t)TEXT_DRAW_AT)(g_bmp, font, cx, 63 - y, 1, 0, "XXXX", fmt, s, v);
     else
         ((text_draw_t)TEXT_DRAW_AT)(g_bmp, font, cx, 63 - y, 1, 0, "XXXX", fmt, v);
 }
@@ -334,7 +362,7 @@ static void knob_label(int i)
 {
     int cx = 16 + (i & 3) * 32, y = i < 4 ? 17 : 52;
     if (i == K_ROOT)
-        text(cx, y, 0, 0, root_name[val[i]]);
+        text(cx, y, "%s%d", 1 + val[i] / 12, root_name[val[i] % 12]);
     else if (i == K_SCALE)
         text(cx, y, 0, 0, scale_name[val[i]]);
     else if (i == pop_knob)
@@ -352,7 +380,7 @@ static void knob_label(int i)
 #define ACCENT_ROWS 3
 static void draw_line(void)
 {
-    int track = selected_track(), shown, i, sw, lo = NOTE_BASE + val[K_ROOT];
+    int track = selected_track(), shown, i, sw, lo = NOTE_LOW + val[K_ROOT];
     signed char ys[STEPS];
     word_t pattern = live_pattern();
     void *trk = pattern && track_is_acid(track) ? track_of(pattern, track) : 0;
@@ -442,7 +470,7 @@ int acid_gen_enc(void *brain, char *event)
         len_set = 1;
     }
     v = val[k];
-    if (k == K_ROOT || k == K_SCALE) {
+    if (k == K_SCALE) {
         int *t = &list_turns[k];
         if ((d > 0) != (*t > 0))
             *t = 0;
@@ -453,7 +481,7 @@ int acid_gen_enc(void *brain, char *event)
         }
     } else if (k == K_SEED)
         v += d;                         // any seed will do: stock's speed-up
-    else if (k == K_LEN)
+    else if (k == K_LEN || k == K_ROOT)
         v += d > 0 ? 1 : d < 0 ? -1 : 0;
     else
         v += d > 0 ? PERCENT_STEP : d < 0 ? -PERCENT_STEP : 0;

@@ -15,3 +15,10 @@ note; the 0.0.4 cases again.
 never shows it); SRC pressed twice stays on the SYNTH page, stock's again. A pattern with stock's swing trigs on every
 even step keeps them all through lines, NO, YES and more lines, and over the power-fail save (0.0.5 cleared them on
 the steps a line left empty). The 0.0.4 and 0.0.5 cases again.
+
+0.0.7, rytm-emu: stock plays note bytes 36 (C1, 32.7 Hz) to 95 (B5) at their pitch, every note below 36 at one wrong
+pitch and every note above 95 at B5. ROOT a semitone a detent from C1 to B4, shown with its octave (14 detents down
+from C2 stop at C1; 40 up stop at B4); played lines at C1 and at B4 (OCT 50 %) sound each trig's note within 0.15
+semitone, and at B4 with OCT 100 % no note passes 95. On the host over 1000 seeds (MIN, OCT 20 %, ACC 30 %): the root
+30 % of the notes, 3rd, 5th and 7th 53 %, the other scale notes 18 %; octave up 19 % of all notes, 40 % of accented
+ones, 12 % of plain ones. The 0.0.6 cases again.
