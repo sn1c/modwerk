@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="192" viewBox="0 0 320 192" class="signal-art" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title description">
+<title id="title">PROJECT NAME FIX</title>
+<desc id="description">Two name fields. Above, 303 ACID followed by the leftover ECT of the name before; below, 303 ACID alone. Original conceptual illustration, not an instrument screen.</desc>
+<style>.signal-grid{stroke:#fff;opacity:.035;stroke-width:.7}.signal-main{stroke:#b5a0ff;stroke-width:2.7}.signal-secondary{stroke:#b5a0ff;opacity:.65;stroke-width:1.7}.signal-ghost{stroke:#b5a0ff;opacity:.2;stroke-width:1.3}.signal-art text{fill:#b5a0ff;opacity:.8;font:16px monospace;letter-spacing:2px;stroke:none}</style>
+<rect width="320" height="192" fill="#232328"/>
+<g class="signal-grid"><path d="M20 52H300"/><path d="M20 97H300"/><path d="M20 142H300"/><path d="M64 33V163"/><path d="M128 33V163"/><path d="M192 33V163"/><path d="M256 33V163"/></g>
+<rect class="signal-ghost" x="48" y="46" width="224" height="34" rx="3"/>
+<text x="62" y="69">303 ACID</text>
+<text x="190" y="69" opacity=".3">ECT</text>
+<path class="signal-secondary" d="M186 63H236"/>
+<rect class="signal-main" x="48" y="112" width="224" height="34" rx="3"/>
+<text x="62" y="135">303 ACID</text>
+</svg>

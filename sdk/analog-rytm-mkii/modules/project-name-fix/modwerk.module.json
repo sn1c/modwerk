@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 3,
+  "id": "project-name-fix",
+  "name": "Project Name Fix",
+  "version": "0.1.0-local",
+  "machine": "analog-rytm-mkii",
+  "category": "system",
+  "exclusive": false,
+  "author": {
+    "github": "sn1c",
+    "name": "Sebastian Nickels",
+    "credits": [
+      "Sebastian Nickels (@sn1c): design and code.",
+      "irpina: Elekloader and core-ar2, the core it links with."
+    ]
+  },
+  "maintainers": [
+    "sn1c"
+  ],
+  "presentation": {
+    "label": "PROJECT NAME FIX",
+    "family": "Project",
+    "summary": "A loaded project keeps its own name: a shorter name no longer picks up the end of the one before.",
+    "overview": "Stock OS 1.74 copies a loaded project's name over the current one without clearing it first, so 303 ACID loaded over NEW PROJECT shows, and saves as, 303 ACIDECT. With this fix the name is cleared before the copy, as stock already does for kits, sounds and settings.",
+    "highlights": [
+      "LOAD PROJECT shows the project's own name, whatever was loaded before.",
+      "SAVE PROJECT AS offers that name, so saving no longer renames the project."
+    ],
+    "usage": [
+      "Load a project whose name is shorter than the current project's.",
+      "Open SAVE PROJECT AS: the name offered is the project's own."
+    ]
+  },
+  "access": {
+    "location": "PROJECT > LOAD PROJECT, and the project loaded at power-on.",
+    "steps": [
+      "Press SETTINGS, open PROJECT and load a project."
+    ],
+    "screenshots": []
+  },
+  "controls": [],
+  "compatibility": {
+    "releases": [
+      "1.74"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "limitations": [
+      "Built for OS 1.74 only.",
+      "A project already saved under a wrong name keeps it; rename it once with SAVE PROJECT AS."
+    ]
+  },
+  "platform": {
+    "kind": "elemod",
+    "core": "0.7",
+    "build": "build.json",
+    "events": [],
+    "claims": [
+      "project:the name copied in at project load (0x4000cda2's set_name call)"
+    ]
+  },
+  "resources": {
+    "memoryBytes": 128,
+    "fastBytes": 0,
+    "load": {
+      "display": "None while playing: runs once per project load",
+      "method": "static",
+      "conditions": "Static: the detour runs at power-on and at LOAD PROJECT only. Not a measurement."
+    }
+  },
+  "evidence": {
+    "tier": "none",
+    "moduleVersion": "0.1.0-local",
+    "sourceSha256": null,
+    "reports": [],
+    "hardware": null,
+    "verifiedBy": null
+  },
+  "tests": {
+    "report": "TESTING.md",
+    "summary": "Local build for the author's unit; checked in rytm-emu against stock OS 1.74. See TESTING.md."
+  },
+  "license": {
+    "spdx": "GPL-2.0-only",
+    "file": "LICENSE",
+    "declaration": "Original code. Firmware routines and RAM are named by address only; the patch preconditions are addresses, lengths and SHA-256s."
+  },
+  "media": [
+    {
+      "path": "media/thumbnail.svg",
+      "kind": "thumbnail",
+      "caption": "Project Name Fix",
+      "alt": "A name field holding 303 ACID, its old tail ECT struck out",
+      "credit": "sn1c",
+      "license": "GPL-2.0-only",
+      "source": "Original vector illustration; not a device screenshot."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "src/project-name-fix.s"
+  ],
+  "defsym": {},
+  "cflags": [],
+  "weak": [],
+  "subscribe": [],
+  "contribute": [],
+  "collections": {},
+  "copied": [],
+  "regions": [],
+  "claims": [
+    "project:the name copied in at project load (0x4000cda2's set_name call)"
+  ],
+  "requires": [],
+  "derive": null,
+  "releases": {
+    "1.74": {
+      "defsym": {},
+      "cflags": [],
+      "sites": [
+        {
+          "addr": "0x4000cda2",
+          "len": 6,
+          "stockSha256": "8ced7638db6a9873714639c3eaa8d516dfb09ebee94a7480ef9a2e3862a31c39",
+          "op": "jsr",
+          "target": "project_name_fix_set"
+        }
+      ]
+    }
+  },
+  "storage": []
+}
