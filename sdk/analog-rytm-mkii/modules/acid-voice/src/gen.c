@@ -6,9 +6,11 @@
 // each way), D LEN (the phrase, repeated over the track's 64 steps), E DENS (the chance of a trig), F ACC, G SLD, H SEED.
 // Every turn writes the line again at once, while it plays: plain trigs with notes, accents and slides, the same line
 // for the same settings. Each choice rolls on its own for each step, so DENS adds and takes away notes without moving
-// the others, and SEED gives another line. The root takes 30 % of the notes and the scale's 3rd, 5th and 7th come three
-// times as often as its other notes; an accented note jumps an octave twice as often as OCT, a plain one less, so OCT
-// stays the share. At most three slides run in a row.
+// the others, and SEED gives another line. As in David Whiting's Endless Acid Banger, a line keeps to a few notes and
+// to the beat: SEED picks one to four of the scale's notes besides the root (its 3rd, 5th and 7th three times as
+// likely as the others), the root takes 40 % of the notes and those the rest; DENS fills the beats first, then every
+// third step, the other even steps and the odd ones last. An accented note jumps an octave twice as often as OCT, a
+// plain one less, so OCT stays the share. At most three slides run in a row.
 //
 // The first turn keeps the track's trigs, notes and conditions as they were; NO puts them back, YES keeps the line
 // (and the next turn keeps it as the one NO returns to). Leaving the page keeps the line too. A step's parameter locks
@@ -91,7 +93,7 @@ enum { K_ROOT, K_SCALE, K_OCT, K_LEN, K_DENS, K_ACC, K_SLD, K_SEED, KNOBS };
 #define ROOT_NOTES 48                   // C1 to B4
 #define NOTE_HIGH 95                    // B5: stock plays every note above it at B5
                                         // (a jump past C1 or B5 goes the other way)
-static int val[KNOBS] = { 12, 0, 20, 16, 70, 30, 25, 0 };
+static int val[KNOBS] = { 12, 0, 20, 16, 50, 30, 15, 0 };
 static const int val_max[KNOBS] = { ROOT_NOTES - 1, 5, 100, STEPS, 100, 100, 100, 999 };
 static const int val_min[KNOBS] = { 0, 0, 0, 1, 0, 0, 0, 0 };
 static const char knob_name[KNOBS][5] = { "ROOT", "SCAL", "OCT", "LEN", "DENS", "ACC", "SLD", "SEED" };
@@ -105,8 +107,10 @@ static const signed char scales[6][13] = {
     { 0, 2, 4, 5, 7, 9, 11, -1 },
     { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1 },
 };
-#define ROOT_SHARE 30                   // of the notes, in percent, the root
+#define ROOT_SHARE 40                   // of the notes, in percent, the root
 #define STRONG_WEIGHT 3                 // the 3rd, 5th and 7th against the scale's other notes
+#define PALETTE_MAX 4                   // the notes besides the root a line keeps to
+static const unsigned char palette_odds[PALETTE_MAX] = { 15, 35, 30, 20 };     // percent: one, two, three, four
 
 static int weight(int semis)
 {
@@ -169,23 +173,54 @@ static void slide_runs(int len)
     }
 }
 
+// The line's notes besides the root, rolled on SEED alone (past the steps' rolls), so every knob but SCALE keeps them.
+static signed char palette[PALETTE_MAX];
+static int palette_n;
+
+static void palette_make(const signed char *sc)
+{
+    int left[12], n = 0, total = 0, size, r, i, k;
+    for (i = 1; sc[i] >= 0; i++) {
+        left[n++] = sc[i];
+        total += weight(sc[i]);
+    }
+    r = (int)(roll(STEPS, 9) % 100u);
+    for (size = 1; size < PALETTE_MAX && r >= palette_odds[size - 1]; size++)
+        r -= palette_odds[size - 1];
+    size = size > n ? n : size;
+    for (k = 0; k < size; k++) {
+        r = (int)(roll(STEPS + 1 + k, 9) % (unsigned)total);
+        for (i = 0; r >= weight(left[i]); i++)
+            r -= weight(left[i]);
+        palette[k] = (signed char)left[i];
+        total -= weight(left[i]);
+        left[i] = left[--n];
+    }
+    palette_n = size;
+}
+
+// A step's chance of a trig by its place in the bar; at DENS 100 % every step plays.
+static int trig_chance(int step)
+{
+    int dens = val[K_DENS], k = step % 4 == 0 ? 170 : step % 3 == 0 ? 140 : step % 2 == 0 ? 85 : 30;
+    int p = dens * k / 100;
+    p = p < 2 * dens - 100 ? 2 * dens - 100 : p;
+    return p > 100 ? 100 : p;
+}
+
 static void line_make(void)
 {
-    const signed char *sc = scales[val[K_SCALE]];
-    int len = val[K_LEN], total = 0, i;
-    for (i = 1; sc[i] >= 0; i++)
-        total += weight(sc[i]);
+    int len = val[K_LEN], i;
+    palette_make(scales[val[K_SCALE]]);
     for (i = 0; i < len; i++)
-        line_trig[i] = i == 0 || chance(i, 1, val[K_DENS]);
+        line_trig[i] = i == 0 || chance(i, 1, trig_chance(i));
     for (i = 0; i < len; i++) {
-        int deg = 0, r, note;
+        int note = NOTE_LOW + val[K_ROOT];
         line_acc[i] = line_trig[i] && chance(i, 5, val[K_ACC]);
         if (line_acc[i] && i > 0 && line_acc[i - 1])
             line_acc[i] = chance(i, 6, val[K_ACC] / 4);     // rarely two in a row
         if (!chance(i, 2, ROOT_SHARE))
-            for (r = (int)(roll(i, 3) % (unsigned)total), deg = 1; r >= weight(sc[deg]); deg++)
-                r -= weight(sc[deg]);
-        note = NOTE_LOW + val[K_ROOT] + sc[deg];
+            note += palette[roll(i, 3) % (unsigned)palette_n];
         if (chance(i, 4, oct_chance(line_acc[i]))) {
             int jump = chance(i, 8, 50) ? -12 : 12;
             note += note + jump < NOTE_LOW || note + jump > NOTE_HIGH ? -jump : jump;

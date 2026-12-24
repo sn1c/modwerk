@@ -37,3 +37,10 @@ SLD 100 % still slides 60-75 % of the trigs). Played, the same settings hold LT'
 0.0.10, rytm-emu: ACID GEN up on LT, then BD selected: 0.0.9 left the AMP view on ACID GEN's page, hidden for BD,
 so stock drew empty knob boxes; now the view goes back to AMPLITUDE (BD's knobs drawn), LT again shows AMPLITUDE,
 and AMP twice on BD stays on AMPLITUDE. The 0.0.9 cases again.
+
+0.0.11, after Endless Acid Banger: a line keeps to the root and one to four other scale notes picked by SEED, and
+DENS fills the beats first. Host, 1000 seeds, 16 steps, MIN: palettes of one, two, three, four other notes 13/36/30/21 %;
+the root 39 % of the notes; 4.4 different notes a line at DENS 50 % (5.8 at 100 %); DENS 50 % fills beats 89 %, every
+third step 70 %, other even steps 41 %, odd steps 15 % (8.4 trigs); DENS 0 only step 1, 100 % every step. rytm-emu
+(AC36): played lines at C2, C1 and B4 (OCT 50 %) sound each trig's note within 0.17 semitone; SLD 100 % at DENS 100 %
+holds LT's peak at 0.23-0.27 every bar; the 0.0.10 cases again.
