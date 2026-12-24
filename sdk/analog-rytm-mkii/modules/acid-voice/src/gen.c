@@ -2,12 +2,13 @@
 // ACID GEN: a random bassline written into the active track, a page behind AMP on an SY ACID 303 track (AMP pressed
 // again: core_view_pages).
 //
-// A ROOT (the line's lowest note, C1 to B4), B SCALE, C OCT (the share of notes an octave up), D LEN (the phrase,
-// repeated over the track's 64 steps), E DENS (the chance of a trig), F ACC, G SLD, H SEED. Every turn writes the line
-// again at once, while it plays: plain trigs with notes, accents and slides, the same line for the same settings. Each
-// choice rolls on its own for each step, so DENS adds and takes away notes without moving the others, and SEED gives
-// another line. The root takes 30 % of the notes and the scale's 3rd, 5th and 7th come three times as often as its
-// other notes; an accented note jumps an octave twice as often as OCT, a plain one less, so OCT stays the share.
+// A ROOT (the line's home octave starts there, C1 to B4), B SCALE, C OCT (the share of notes an octave down or up, half
+// each way), D LEN (the phrase, repeated over the track's 64 steps), E DENS (the chance of a trig), F ACC, G SLD, H SEED.
+// Every turn writes the line again at once, while it plays: plain trigs with notes, accents and slides, the same line
+// for the same settings. Each choice rolls on its own for each step, so DENS adds and takes away notes without moving
+// the others, and SEED gives another line. The root takes 30 % of the notes and the scale's 3rd, 5th and 7th come three
+// times as often as its other notes; an accented note jumps an octave twice as often as OCT, a plain one less, so OCT
+// stays the share.
 //
 // The first turn keeps the track's trigs, notes and conditions as they were; NO puts them back, YES keeps the line
 // (and the next turn keeps it as the one NO returns to). Leaving the page keeps the line too. A step's parameter locks
@@ -87,7 +88,8 @@ typedef void (*notice_t)(void *self, void *info);
 enum { K_ROOT, K_SCALE, K_OCT, K_LEN, K_DENS, K_ACC, K_SLD, K_SEED, KNOBS };
 #define NOTE_LOW 36                     // ROOT C1 (32.7 Hz): stock plays every note below it at one pitch
 #define ROOT_NOTES 48                   // C1 to B4
-#define NOTE_HIGH 95                    // B5: stock plays every note above it at B5, so a line's note an octave down
+#define NOTE_HIGH 95                    // B5: stock plays every note above it at B5
+                                        // (a jump past C1 or B5 goes the other way)
 static int val[KNOBS] = { 12, 0, 20, 16, 70, 30, 25, 0 };
 static const int val_max[KNOBS] = { ROOT_NOTES - 1, 5, 100, STEPS, 100, 100, 100, 999 };
 static const int val_min[KNOBS] = { 0, 0, 0, 1, 0, 0, 0, 0 };
@@ -162,8 +164,12 @@ static void line_make(void)
         if (!chance(i, 2, ROOT_SHARE))
             for (r = (int)(roll(i, 3) % (unsigned)total), deg = 1; r >= weight(sc[deg]); deg++)
                 r -= weight(sc[deg]);
-        note = NOTE_LOW + val[K_ROOT] + sc[deg] + (chance(i, 4, oct_chance(line_acc[i])) ? 12 : 0);
-        line_note[i] = (unsigned char)(note > NOTE_HIGH ? note - 12 : note);
+        note = NOTE_LOW + val[K_ROOT] + sc[deg];
+        if (chance(i, 4, oct_chance(line_acc[i]))) {
+            int jump = chance(i, 8, 50) ? -12 : 12;
+            note += note + jump < NOTE_LOW || note + jump > NOTE_HIGH ? -jump : jump;
+        }
+        line_note[i] = (unsigned char)note;
         line_sld[i] = line_trig[i] && len > 1 && line_trig[(i + 1) % len] && chance(i, 7, val[K_SLD]);
     }
 }
@@ -371,16 +377,17 @@ static void knob_label(int i)
         text(cx, y, 0, 0, knob_name[i]);
 }
 
-// The line as the track plays it: a bar a trig at its pitch (the root at the bottom, two octaves up), three rows tall on
-// an accent; a slide runs on to the step's end and climbs or falls to the next note.
+// The line as the track plays it: a bar a trig at its pitch (an octave under the root at the bottom, three octaves up),
+// three rows tall on an accent; a slide runs on to the step's end and climbs or falls to the next note.
 #define ROLL_TOP 22
 #define ROLL_BOTTOM 44
+#define ROLL_SPAN 35                    // semitones, bottom row to top
 #define ROLL_X0 4
 #define ROLL_X1 123
 #define ACCENT_ROWS 3
 static void draw_line(void)
 {
-    int track = selected_track(), shown, i, sw, lo = NOTE_LOW + val[K_ROOT];
+    int track = selected_track(), shown, i, sw, lo = NOTE_LOW + val[K_ROOT] - 12;
     signed char ys[STEPS];
     word_t pattern = live_pattern();
     void *trk = pattern && track_is_acid(track) ? track_of(pattern, track) : 0;
@@ -395,8 +402,8 @@ static void draw_line(void)
     sw = sw < 1 ? 1 : sw;
     for (i = 0; i < shown; i++) {
         int note = d[ROW_NOTE + i], k = note == 0xff ? 0 : note - lo;
-        k = k < 0 ? 0 : k > 23 ? 23 : k;
-        ys[i] = (signed char)(w[i] & 1 ? ROLL_BOTTOM - k * (ROLL_BOTTOM - ROLL_TOP) / 23 : -1);
+        k = k < 0 ? 0 : k > ROLL_SPAN ? ROLL_SPAN : k;
+        ys[i] = (signed char)(w[i] & 1 ? ROLL_BOTTOM - k * (ROLL_BOTTOM - ROLL_TOP) / ROLL_SPAN : -1);
     }
     for (i = 0; i < shown; i++) {
         int x = ROLL_X0 + i * sw, y = ys[i], slide = (w[i] & W_SLIDE) && sw > 2, x1, next;

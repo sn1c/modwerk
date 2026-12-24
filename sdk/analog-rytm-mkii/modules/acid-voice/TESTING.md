@@ -22,3 +22,8 @@ from C2 stop at C1; 40 up stop at B4); played lines at C1 and at B4 (OCT 50 %) s
 semitone, and at B4 with OCT 100 % no note passes 95. On the host over 1000 seeds (MIN, OCT 20 %, ACC 30 %): the root
 30 % of the notes, 3rd, 5th and 7th 53 %, the other scale notes 18 %; octave up 19 % of all notes, 40 % of accented
 ones, 12 % of plain ones. The 0.0.6 cases again.
+
+0.0.8, rytm-emu: OCT's jumps half an octave down, half up; one past C1 or B5 goes the other way. Host, 1000 seeds,
+ROOT C2, MIN, OCT 20 %: 19 % of the notes jump, 9 % down, notes 36-70; ROOT C1: every jump up; B4: notes 71-95. Played
+lines at C2, C1 and B4 (OCT 50 %) sound each trig's note within 0.15 semitone; the line drawn from an octave under
+the root, three octaves up. The 0.0.7 cases again.
