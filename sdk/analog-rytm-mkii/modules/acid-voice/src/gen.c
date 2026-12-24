@@ -30,6 +30,7 @@
 #define TEXT_FONT_AT 0x40071be8
 #define TEXT_CTX_AT 0x417e389c
 #define BRAIN_AT 0x419f28f8             // stock's UI brain: +32 its view manager
+#define VIEW_INVALIDATE_AT 0x40078580   // (view): the view draws again
 #define MANAGER_LIST 20                 // the manager's list of views, the sentinel
 #define MANAGER_LAST 24                 // its top node; a node's previous at +4, its view at +8
 #define VT_SCENE_FX 0x401e2ee8          // views that leave the page in sight
@@ -346,12 +347,28 @@ static char *top_view(void)
     return 0;
 }
 
+// The AMP view in sight with ACID GEN selected, whatever the track.
+static char *gen_selected(void)
+{
+    char *v = gen_view;
+    return v && top_view() == v && (*(int **)(v + VIEW_PAGES))[*(int *)(v + VIEW_SEL)] == PAGE_GEN ? v : 0;
+}
+
 // ACID GEN is the AMP view's page and in sight, on an SY ACID 303 track.
 static int up(void)
 {
-    char *v = gen_view;
-    return v && top_view() == v && (*(int **)(v + VIEW_PAGES))[*(int *)(v + VIEW_SEL)] == PAGE_GEN
-           && track_is_acid(selected_track());
+    return gen_selected() && track_is_acid(selected_track());
+}
+
+// Another track selected (or another machine loaded) while ACID GEN is up: the page key only skips a hidden page, so
+// the view would stay on it with nothing drawn. It goes back to its first page, stock's AMPLITUDE.
+static void gen_leave_hidden(void)
+{
+    char *v = gen_selected();
+    if (v && !track_is_acid(selected_track())) {
+        *(int *)(v + VIEW_SEL) = 0;
+        ((void (*)(void *))VIEW_INVALIDATE_AT)(v);
+    }
 }
 
 // -------- drawing: y counts down from the top row (0) here
@@ -464,6 +481,7 @@ void acid_gen_tick(char *ctrl)
 {
     if (keep.valid && keep.pattern != live_pattern())
         keep.valid = 0;                 // another pattern: the line stays where it was written
+    gen_leave_hidden();
     if (pop_ticks && !--pop_ticks) {
         pop_knob = -1;
         redraw = 1;

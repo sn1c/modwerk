@@ -33,3 +33,7 @@ then 0): every step slid into the next, round the loop too, so the envelopes nev
 run in a row, counted round the phrase's loop (host, 1000 seeds, LEN 1-64, DENS 70/100, SLD 25/100: longest run 3;
 SLD 100 % still slides 60-75 % of the trigs). Played, the same settings hold LT's peak at 0.24-0.28 every bar. The
 0.0.8 cases again.
+
+0.0.10, rytm-emu: ACID GEN up on LT, then BD selected: 0.0.9 left the AMP view on ACID GEN's page, hidden for BD,
+so stock drew empty knob boxes; now the view goes back to AMPLITUDE (BD's knobs drawn), LT again shows AMPLITUDE,
+and AMP twice on BD stays on AMPLITUDE. The 0.0.9 cases again.
