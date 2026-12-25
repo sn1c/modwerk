@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="192" viewBox="0 0 320 192" class="signal-art" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title description">
+<title id="title">PAGE RELOAD FIX</title>
+<desc id="description">Two knobs and a type badge. Above, the badge reads 909; an arrow turns it back to 808 below. Original conceptual illustration, not an instrument screen.</desc>
+<style>.signal-grid{stroke:#fff;opacity:.035;stroke-width:.7}.signal-main{stroke:#b5a0ff;stroke-width:2.7}.signal-secondary{stroke:#b5a0ff;opacity:.65;stroke-width:1.7}.signal-ghost{stroke:#b5a0ff;opacity:.2;stroke-width:1.3}.signal-art text{fill:#b5a0ff;opacity:.8;font:16px monospace;letter-spacing:2px;stroke:none}</style>
+<rect width="320" height="192" fill="#232328"/>
+<g class="signal-grid"><path d="M20 52H300"/><path d="M20 97H300"/><path d="M20 142H300"/><path d="M64 33V163"/><path d="M128 33V163"/><path d="M192 33V163"/><path d="M256 33V163"/></g>
+<circle class="signal-secondary" cx="72" cy="70" r="18"/><path class="signal-secondary" d="M72 70L82 56"/>
+<circle class="signal-secondary" cx="124" cy="70" r="18"/><path class="signal-secondary" d="M124 70L112 57"/>
+<rect class="signal-ghost" x="184" y="50" width="88" height="34" rx="3"/>
+<text x="206" y="73" opacity=".35">909</text>
+<path class="signal-secondary" d="M228 92V108M220 101L228 109L236 101"/>
+<rect class="signal-main" x="184" y="116" width="88" height="34" rx="3"/>
+<text x="206" y="139">808</text>
+</svg>

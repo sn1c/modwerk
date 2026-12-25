@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 3,
+  "id": "page-reload-fix",
+  "name": "Page Reload Fix",
+  "version": "0.1.0-local",
+  "machine": "analog-rytm-mkii",
+  "category": "system",
+  "exclusive": false,
+  "author": {
+    "github": "sn1c",
+    "name": "Sebastian Nickels",
+    "credits": [
+      "Sebastian Nickels (@sn1c): design and code.",
+      "irpina: Elekloader and core-ar2, the core it links with.",
+      "The Modwerk base's digital voices: the type field and mw_voice_applied it uses."
+    ]
+  },
+  "maintainers": [
+    "sn1c"
+  ],
+  "presentation": {
+    "label": "PAGE RELOAD FIX",
+    "family": "Kit",
+    "summary": "[SRC]+NO on a digital voice's SYNTH page brings back its saved type (BD ANALOG's 808 or 909) with its knobs.",
+    "overview": "RELOAD PAGE copies the page's knobs back from the saved kit, but a digital voice's type lives in the base's sound storage, which that copy does not reach, so BD ANALOG went on playing 909 after [SRC]+NO on a kit saved with 808. With this fix the SYNTH page's reload restores the type too, and the voice plays it from the next hit.",
+    "highlights": [
+      "[SRC]+NO restores BD ANALOG's 808/909 as it was saved, like NO+MUTE and NO+PLAY MODE already do.",
+      "A track whose machine differs from the saved one gets the default type, as stock gives the page's knobs their defaults."
+    ],
+    "usage": [
+      "Save the kit, tap B on BD ANALOG's SYNTH page to change the type, then hold SRC and press NO."
+    ]
+  },
+  "access": {
+    "location": "Any drum track's SYNTH page: [SRC]+NO (RELOAD PAGE).",
+    "steps": [
+      "Hold SRC and press NO."
+    ],
+    "screenshots": []
+  },
+  "controls": [],
+  "compatibility": {
+    "releases": [
+      "1.74"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "limitations": [
+      "Built for OS 1.74 only.",
+      "Needs the Modwerk base's voices or send-bus variant (a set with a digital voice machine): it calls the base's mw_voice_applied and reads its mw_voice_type field.",
+      "Only the SYNTH page: other modules' sound fields on other pages are theirs to reload."
+    ]
+  },
+  "platform": {
+    "kind": "elemod",
+    "core": "0.7",
+    "build": "build.json",
+    "events": [],
+    "claims": [
+      "kit:the page reload's apply of a drum-track sound (0x400af45c)"
+    ]
+  },
+  "resources": {
+    "memoryBytes": 160,
+    "fastBytes": 0,
+    "load": {
+      "display": "None while playing: runs once per RELOAD PAGE",
+      "method": "static",
+      "conditions": "Static: the detour runs only when a page of a drum track is reloaded. Not a measurement."
+    }
+  },
+  "evidence": {
+    "tier": "none",
+    "moduleVersion": "0.1.0-local",
+    "sourceSha256": null,
+    "reports": [],
+    "hardware": null,
+    "verifiedBy": null
+  },
+  "tests": {
+    "report": "TESTING.md",
+    "summary": "Local build for the author's unit; checked in rytm-emu on OS 1.74. See TESTING.md."
+  },
+  "license": {
+    "spdx": "GPL-2.0-only",
+    "file": "LICENSE",
+    "declaration": "Original code. Firmware routines and RAM are named by address only; the patch preconditions are addresses, lengths and SHA-256s."
+  },
+  "media": [
+    {
+      "path": "media/thumbnail.svg",
+      "kind": "thumbnail",
+      "caption": "Page Reload Fix",
+      "alt": "A SYNTH page's knobs and a 909 badge turning back to 808",
+      "credit": "sn1c",
+      "license": "GPL-2.0-only",
+      "source": "Original vector illustration; not a device screenshot."
+    }
+  ]
+}

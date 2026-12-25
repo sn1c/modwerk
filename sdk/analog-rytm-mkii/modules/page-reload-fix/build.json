@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "src/site.s",
+    "src/reload.c"
+  ],
+  "defsym": {},
+  "cflags": [],
+  "weak": [],
+  "subscribe": [],
+  "contribute": [],
+  "collections": {},
+  "copied": [],
+  "regions": [],
+  "claims": [
+    "kit:the page reload's apply of a drum-track sound (0x400af45c)"
+  ],
+  "requires": [],
+  "derive": null,
+  "releases": {
+    "1.74": {
+      "defsym": {},
+      "cflags": [],
+      "sites": [
+        {
+          "addr": "0x400af45c",
+          "len": 8,
+          "stockSha256": "f72bf231b92eebbc3f009d2ec9aa482eeb62483260c0ab461a26a94b93bfc397",
+          "op": "jsr",
+          "target": "page_reload_fix_site"
+        }
+      ]
+    }
+  },
+  "storage": []
+}
